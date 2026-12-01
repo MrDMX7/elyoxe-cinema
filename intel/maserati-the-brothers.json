@@ -1,0 +1,27 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "maserati-the-brothers",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-05",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم من إخراج Robert Moresco ويقدّم سيرة ذاتية درامية رياضية عن الأخوين Maserati."
+    },
+    {
+      "pos": true,
+      "text": "التمثيل يضم أسماء معروفة مثل Anthony Hopkins وAl Pacino وAndy García وJessica Alba."
+    },
+    {
+      "pos": false,
+      "text": "ما لقينا تقييمات كافية لهالفيلم للحين، فالحكم على جودته يبقى مفتوح."
+    }
+  ],
+  "synopsis_ar": "دراما رياضية وسيرة ذاتية من إخراج Robert Moresco، يتناول قصة الأخوين Maserati. من بطولة Michele Morrone وSalvatore Esposito وLorenzo De Moor، مع ظهور لـAnthony Hopkins وAndy García وJessica Alba وAl Pacino.",
+  "written": "2026-12-02"
+}

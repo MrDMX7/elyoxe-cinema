@@ -1,0 +1,23 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "mayan",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-05",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم من نوع رعب وإثارة ووثائقي في آن واحد، وهذا المزج نادر نسبيا."
+    },
+    {
+      "pos": false,
+      "text": "ما لقينا تقييمات نقدية كافية لهالفيلم للحين، فالحكم على جودته ما يصير بثقة."
+    }
+  ],
+  "synopsis_ar": null,
+  "written": "2026-12-02"
+}
