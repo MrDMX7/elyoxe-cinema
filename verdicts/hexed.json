@@ -1,14 +1,14 @@
 {
-  "ar": "«حكاية سحر» حصل 69% على Rotten Tomatoes من 45 نقد، يعني تقييم نقدي متوسط. الفيلم أنيميشن عائلي من إخراج Fawn Veerasunthorn وJason Hand، ومدته 109 دقيقة.",
-  "basis": "RT 69% (45 نقد)",
+  "ar": "الفيلم حقه يتقيّم بين الجيّد والعادي، النقاد عطوه 68% بس الجمهور رفعه لـ89%. مب كلاسيكية ديزني، بس قصتها عن الأم والبنت مؤثرة وفيها مغامرة حلوة.",
+  "basis": "RT 68% (102 نقد) · الجمهور 89%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": 69,
-    "rt_count": 45
+    "rt": 68,
+    "rt_count": 102
   },
   "by": "claude",
-  "en": "\"Hexed\" (حكاية سحر) holds a 69% on Rotten Tomatoes from 45 reviews, a mixed critical reception. It's a family animated fantasy directed by Fawn Veerasunthorn and Jason Hand, running 109 minutes.",
+  "en": "The film lands between good and average: critics gave it 68% while audiences pushed it to 89%. It lacks the classic Disney flavor, but its mother-daughter story is touching and the adventure is engaging.",
   "fid": "hexed",
   "verdict": "mixed",
-  "written": "2026-11-25"
+  "written": "2026-12-01"
 }
