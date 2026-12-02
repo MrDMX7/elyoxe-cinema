@@ -1,0 +1,14 @@
+{
+  "ar": "الفيلم حصل على 95% من 219 نقد على Rotten Tomatoes، والجمهور أعطاه 96%. ويا وايد ضحك وحلاوة بحكاية الأغنام المحققة، و«محققو الأغنام» مدته 95 دقيقة.",
+  "basis": "RT 95% (219 نقد) · الجمهور 96%",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 95,
+    "rt_count": 219
+  },
+  "by": "claude",
+  "en": "The Sheep Detectives scores 95% from 219 critics on Rotten Tomatoes, with audiences at 96%. A funny, sweet family mystery at 95 minutes.",
+  "fid": "three",
+  "verdict": "yes",
+  "written": "2026-12-02"
+}
