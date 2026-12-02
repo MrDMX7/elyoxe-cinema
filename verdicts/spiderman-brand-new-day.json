@@ -1,0 +1,14 @@
+{
+  "ar": "الفيلم حاصل على 90% من النقاد و97% من الجمهور على Rotten Tomatoes، والنقاد يمدحون أداء توم هولاند وتوازن المشاهد الضخمة مع الجانب العاطفي. هالبداية الجديدة للرجل العنكبوت وعدت بسلسلة قوية لسنين قدام.",
+  "basis": "RT 90% (441 نقد) · الجمهور 97%",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 90,
+    "rt_count": 441
+  },
+  "by": "claude",
+  "en": "Brand New Day holds a 90% critics and 97% audience score on Rotten Tomatoes, with critics praising Tom Holland's performance and the balance of spectacle with emotional stakes. It is a promising reset for the character.",
+  "fid": "spiderman-brand-new-day",
+  "verdict": "yes",
+  "written": "2026-12-02"
+}
