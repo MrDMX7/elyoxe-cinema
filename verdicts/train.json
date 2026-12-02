@@ -1,0 +1,14 @@
+{
+  "ar": "Train حكمه يستاهل، الإجماع يقول إنه مفرح وخفيف، وممثلينه مع بعض يخلون المشاهدة ممتعة. 85% من 81 نقد على RT، والجمهور 79%.",
+  "basis": "RT 85% (81 نقد) · الجمهور 79%",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 85,
+    "rt_count": 81
+  },
+  "by": "claude",
+  "en": "Train is worth watching: critics say it's a fun, light comedy with a strong rapport between its leads. It sits at 85% from 81 critics on Rotten Tomatoes, with the audience at 79%.",
+  "fid": "train",
+  "verdict": "yes",
+  "written": "2026-12-03"
+}
