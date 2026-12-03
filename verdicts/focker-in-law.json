@@ -1,14 +1,14 @@
 {
-  "ar": "الفيلم بالإنجليزي وحكم النقاد عليه ضعيف، 30% من 87 نقد على Rotten Tomatoes. أريانا غراندي تضيف لمسة خفيفة ومضحكة، بس الفكرة كلها مستهلكة ومب متجدّدة.",
-  "basis": "RT 30% (87 نقد)",
+  "ar": "الفيلم ما يجدّد السلسلة، بس أريانا غراندي تضيف لمسة مرحة وحلوة للعائلة. النقاد متفرقين والجمهور أحلى منهم بكثير.",
+  "basis": "RT 37% (146 نقد) · الجمهور 86%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": 30,
-    "rt_count": 87
+    "rt": 37,
+    "rt_count": 146
   },
   "by": "claude",
-  "en": "The film is in English and critics are lukewarm, with 30% from 87 reviews on Rotten Tomatoes. Ariana Grande adds a bright, funny touch, but the comedic premise feels worn out.",
+  "en": "The film doesn't revive the series, but Ariana Grande adds a bright, funny touch to the family. Critics are split while audiences are far warmer.",
   "fid": "focker-in-law",
   "verdict": "mixed",
-  "written": "2026-11-27"
+  "written": "2026-12-03"
 }
