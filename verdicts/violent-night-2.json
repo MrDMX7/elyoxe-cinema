@@ -1,14 +1,14 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين.",
-  "basis": "",
+  "ar": "الفيلم شغله أكشن وكوميدي بإخراج Tommy Wirkola وبطولة David Harbour بدور سانتا، بس تقييم النقاد متوسط بنسبة 41% من 58 نقد. المدة 110 دقيقة والسنة 2026.",
+  "basis": "RT 41% (58 نقد)",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": null,
-    "rt_count": null
+    "rt": 41,
+    "rt_count": 58
   },
-  "by": "template",
-  "en": "Not enough ratings yet.",
+  "by": "claude",
+  "en": "This 2026 action comedy, directed by Tommy Wirkola and starring David Harbour as Santa, gets a mixed critical reception with 41% from 58 reviews on Rotten Tomatoes. Runtime is 110 minutes.",
   "fid": "violent-night-2",
-  "verdict": "unknown",
-  "written": "2026-12-02"
+  "verdict": "mixed",
+  "written": "2026-12-05"
 }
