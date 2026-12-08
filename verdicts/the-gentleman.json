@@ -1,0 +1,14 @@
+{
+  "ar": "الفيلم حصل على 22% من 9 نقد على Rotten Tomatoes، وهو تقييم ضعيف جدا من النقاد. ما نوصي فيه كثير، إلا إذا تحب أكشن بسيط وما يهمك التقييم.",
+  "basis": "RT 22% (9 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 22,
+    "rt_count": 9
+  },
+  "by": "claude",
+  "en": "The Gentleman scored 22% from 9 critics on Rotten Tomatoes, a weak critical showing. We'd skip it unless you just want straightforward action.",
+  "fid": "the-gentleman",
+  "verdict": "skip",
+  "written": "2026-12-09"
+}

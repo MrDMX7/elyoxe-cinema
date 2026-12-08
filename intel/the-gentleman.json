@@ -1,0 +1,23 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "the-gentleman",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-12",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": false,
+      "text": "تقييم النقاد على Rotten Tomatoes ضعيف: 22% من 9 نقد."
+    },
+    {
+      "pos": true,
+      "text": "الفيلم من نوع أكشن وإثارة، وهذا ممكن يناسب اللي يدوّر على هالنوع."
+    }
+  ],
+  "synopsis_ar": "أكشن وإثارة أمريكي من إخراج Ives وكتابة Chris Sivertson، ويمثّل فيه John Travolta وLukas Haas وRebecca De Mornay وDanny Pardo وSam Asghari وQuavo وDJ Khaled. وهو تكملة لفيلم High Rollers (2025).",
+  "written": "2026-12-09"
+}
