@@ -1,14 +1,14 @@
 {
-  "ar": "الفيلم حاصل على 70% من 115 نقد على Rotten Tomatoes، يعني تقييم متوسط يميل للإيجابي. يحكي قصة مباريات الجوع قبل أحداث الفيلم الأول، ويقدّم فيه إيلي فانينغ ورالف فاينس ضمن طاقم مميز.",
-  "basis": "RT 70% (115 نقد)",
+  "ar": "الفيلم حاصل على 67% من النقاد و94% من الجمهور على Rotten Tomatoes، يعني الجمهور حبّه أكثر من النقاد. الإجماع يقول إنه يستفيد من شخصيات محبوبة من السلسلة، بس يعيد نفس المسار المألوف.",
+  "basis": "RT 67% (230 نقد) · الجمهور 94%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": 70,
-    "rt_count": 115
+    "rt": 67,
+    "rt_count": 230
   },
   "by": "claude",
-  "en": "The film holds a 70% score from 115 critics on Rotten Tomatoes, a mixed-to-positive reception. It is a prequel to the original Hunger Games and features an ensemble cast including Elle Fanning and Ralph Fiennes.",
+  "en": "Rotten Tomatoes gives it 67% from critics and 94% from audiences. The consensus says it benefits from beloved characters but retreads familiar territory.",
   "fid": "the-hunger-games-sunrise-on-the-reaping",
   "verdict": "mixed",
-  "written": "2026-11-19"
+  "written": "2026-12-08"
 }
