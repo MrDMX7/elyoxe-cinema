@@ -1,6 +1,23 @@
 {
-  "by": "skip",
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
   "fid": "alias-rukmini",
-  "next_check": "2026-12-06",
-  "written": "2026-12-03"
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-12",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم تيلوغوي رومانسي كوميدي من إخراج Muralikanth Devasoth، وبطولة Nithiin وAafiya Sayed."
+    },
+    {
+      "pos": false,
+      "text": "المعطيات المتوفرة ما فيها تقييم نقدي رقمي ولا ردود جمهور كافية لتقييم جودة الفيلم بثقة."
+    }
+  ],
+  "synopsis_ar": "نيثين يلعب دور كريشنا، كاتب محاضر في المحكمة يكتب روايات للكبار في وقت فراغه. بعد زواجه، تكتشف زوجته الكتب اللي كتبها، وهذا يسبب خلاف بينهم.",
+  "written": "2026-12-09"
 }

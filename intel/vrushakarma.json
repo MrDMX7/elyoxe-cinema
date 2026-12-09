@@ -1,6 +1,23 @@
 {
-  "by": "skip",
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
   "fid": "vrushakarma",
-  "next_check": "2026-12-06",
-  "written": "2026-12-03"
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-12",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "أكشن وإثارة خارق للطبيعة من إنتاج هندي تيلوغو، من إخراج Karthik Varma Dandu وقصة لـ Sukumar."
+    },
+    {
+      "pos": false,
+      "text": "ما لقينا تقييمات نقدية أو جماهيرية كافية لهالفيلم للحين، فالحكم يبقى بانتظار المزيد من المراجعات."
+    }
+  ],
+  "synopsis_ar": "إثارة غامض خارق للطبيعة من إنتاج 2026، بالتيلوغو، من إخراج Karthik Varma Dandu. بطولة Naga Chaitanya وMeenakshi Chaudhary وJayaram وSparsh Shrivastava. يتابع قصة صيّاد كنوز ورفاقه وهم يحملون مسؤولية إنقاذ البشرية من تهديد قديم ظهر من يديد.",
+  "written": "2026-12-09"
 }
