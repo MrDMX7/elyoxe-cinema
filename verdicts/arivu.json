@@ -1,0 +1,14 @@
+{
+  "ar": "الفيلم تاميلي من نوع دراما، ومدته 131 دقيقة. التقييم النقدي متوسط بناء على مراجعتين فقط على Rotten Tomatoes.",
+  "basis": "RT 50% (2 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 50,
+    "rt_count": 2
+  },
+  "by": "claude",
+  "en": "A Tamil-language drama running 131 minutes. Critical reception is mixed, based on only two reviews on Rotten Tomatoes.",
+  "fid": "arivu",
+  "verdict": "mixed",
+  "written": "2026-12-10"
+}
