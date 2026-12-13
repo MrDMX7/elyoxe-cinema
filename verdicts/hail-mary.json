@@ -1,0 +1,14 @@
+{
+  "ar": "«مشروع هيل ماري» حصل على 95% من 431 نقد على Rotten Tomatoes، وتقييم الجمهور 95% كمان. الإجماع يوصفه بعرض بصري مذهل مع قلب يفوز بالذكاء والعاطفة معا.",
+  "basis": "RT 95% (431 نقد) · الجمهور 95%",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 95,
+    "rt_count": 431
+  },
+  "by": "claude",
+  "en": "Project Hail Mary scores 95% from 431 critics on Rotten Tomatoes, with audience score also at 95%. The critics' consensus calls it a visually dazzling space odyssey with a winning mix of smarts and heart.",
+  "fid": "hail-mary",
+  "verdict": "yes",
+  "written": "2026-12-14"
+}

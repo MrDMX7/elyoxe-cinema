@@ -1,0 +1,14 @@
+{
+  "ar": "كثيب: الجزء الثالث، إخراج Denis Villeneuve، ومدته 151 دقيقة. النقاد متفاوتين بس الأغلب يقدّره، ونسبة Rotten Tomatoes وصلت 78% من 166 نقد.",
+  "basis": "RT 78% (166 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 78,
+    "rt_count": 166
+  },
+  "by": "claude",
+  "en": "Dune: Part Three, directed by Denis Villeneuve, runs 151 minutes. Critics are split but mostly favorable, with 78% on Rotten Tomatoes from 166 reviews.",
+  "fid": "dune-part-three",
+  "verdict": "mixed",
+  "written": "2026-12-14"
+}

@@ -1,0 +1,14 @@
+{
+  "ar": "كثيب: الجزء الثالث حاصل 78% على Rotten Tomatoes من 166 نقد، يعني النقاد عامة يحبونه. الفيلم خيال علمي وأكشن من إخراج Denis Villeneuve، ومُصوّر بالإنجليزي.",
+  "basis": "RT 78% (166 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 78,
+    "rt_count": 166
+  },
+  "by": "claude",
+  "en": "Dune: Part Three holds a 78% Rotten Tomatoes score from 166 critic reviews, so critics are broadly positive. It's a sci-fi action film directed by Denis Villeneuve, in English.",
+  "fid": "dune-part-three-special-preview",
+  "verdict": "yes",
+  "written": "2026-12-14"
+}

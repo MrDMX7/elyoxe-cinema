@@ -1,14 +1,14 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين.",
-  "basis": "",
+  "ar": "كثيب: الجزء الثالث يجمع أكشن وخيال علمي بقصة تكمّل سلسلة فيلمين قبله، وتقييم النقاد عليه 78%. لو تحب ملاحم الفضاء والحروب بين العوالم فهذا الفيلم يستاهل وقتك.",
+  "basis": "RT 78% (166 نقد)",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": null,
-    "rt_count": null
+    "rt": 78,
+    "rt_count": 166
   },
-  "by": "template",
-  "en": "Not enough ratings yet.",
+  "by": "claude",
+  "en": "Dune: Part Three blends action and science fiction in the final chapter of Villeneuve's trilogy, and critics rate it 78% on Rotten Tomatoes. A strong pick if you enjoy epic space sagas.",
   "fid": "dune-part-three-preview-screening",
-  "verdict": "unknown",
-  "written": "2026-12-01"
+  "verdict": "yes",
+  "written": "2026-12-14"
 }

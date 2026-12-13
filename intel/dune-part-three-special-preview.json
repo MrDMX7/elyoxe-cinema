@@ -1,0 +1,27 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "dune-part-three-special-preview",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-17",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "تقييم النقاد على Rotten Tomatoes بلغ 78% من 166 نقدا، وهذا تقييم قوي يدعم جودة الفيلم."
+    },
+    {
+      "pos": true,
+      "text": "الفيلم من إخراج Denis Villeneuve ويمثّل الجزء الثالث والأخير في سلسلة كثيب."
+    },
+    {
+      "pos": false,
+      "text": "العرض المسبق المختصر لا يعطي لنا بعد تقييما كافيا من الجمهور أو النقاد لكل جوانب الفيلم."
+    }
+  ],
+  "synopsis_ar": "من إخراج Denis Villeneuve، ويكمل الفيلم سلسلة كثيب المقتبسة من روايات Frank Herbert، ويتابع Timothée Chalamet في دور Paul Atreides وهو يواجه تبعات صعوده إلى العرش، بينها تهديدات التمرد ورؤى الفوضى الواسعة. يشارك في البطولة Zendaya وJason Momoa وFlorence Pugh وRebecca Ferguson.",
+  "written": "2026-12-14"
+}

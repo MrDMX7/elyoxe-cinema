@@ -1,7 +1,27 @@
 {
-  "by": "failed",
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
   "fid": "dune-part-three-preview-screening",
-  "next_check": "2026-12-04",
-  "reason": "could not produce compliant output after 4 attempts (last: banned word \"لسا\" used — say \"بعد / بعدهم\" instead)",
-  "written": "2026-12-01"
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-17",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "حصل الفيلم على 78% من 166 نقد على Rotten Tomatoes، وهذا تقييم نقدي قوي."
+    },
+    {
+      "pos": true,
+      "text": "الفيلم من إخراج دينيس فيلنوف ويكمل ثلاثية كثيب، مع نجوم بارزين مثل تيموتيه شالاميه وزendaya."
+    },
+    {
+      "pos": false,
+      "text": "ما لقينا تقييمات جمهور كافية لهالفيلم للحين، فالحكم يعتمد على النقاد بشكل أساسي."
+    }
+  ],
+  "synopsis_ar": "كثيب: الجزء الثالث فيلم ملحمي خيال علمي من إخراج دينيس فيلنوف، مبني على رواية «مسيح كثيب» لفرانك هيربرت الصادرة عام 1969. يكمل الفيلم قصة الجزء الثاني ويختم الثلاثية، مع تيموتيه شالاميه في دور بول أتريدس.",
+  "written": "2026-12-14"
 }
