@@ -1,0 +1,14 @@
+{
+  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين، بس نقد واحد بالموقع وصّله 100%.",
+  "basis": "RT 100% (1 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 100,
+    "rt_count": 1
+  },
+  "by": "claude",
+  "en": "We don't have enough reviews for this film yet; the single critic review on record is 100%.",
+  "fid": "elf",
+  "verdict": "unknown",
+  "written": "2026-12-15"
+}

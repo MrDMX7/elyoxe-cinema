@@ -1,0 +1,23 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "elf",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2026-12-18",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم عائلي ومدته 97 دقيقة، وهي مدة مناسبة لعرض عائلي مريح."
+    },
+    {
+      "pos": false,
+      "text": "تقييم النقاد على Rotten Tomatoes 100%، لكن المبني على نقد واحد فقط، فالعينة صغيرة جدا."
+    }
+  ],
+  "synopsis_ar": "كرتوني أمريكي احتفالي من أيام العطلات، وهو الحلقة الختامية لمسلسل «The Proud Family: Louder and Prouder». يعود فيه أصوات الشخصيات الأصلية مع ضيوف كثار، وعُرض على Disney+ في 14 نوفمبر 2026.",
+  "written": "2026-12-15"
+}

@@ -1,0 +1,30 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "avengers-doomsday-infinity-vision",
+  "fun_fact": {
+    "source": "ويكيبيديا",
+    "text": "الفيلم فيه تجمّع كبير من شخصيات من عوالم مختلفة، يشمل المنتقمين والـ Fantastic Four والـ X-Men."
+  },
+  "has_plot": false,
+  "next_check": "2026-12-18",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم من إنتاج Marvel Studios ومن توزيع Walt Disney Studios Motion Pictures، وهو الجزء التالي بعد Avengers: Endgame وبيكون الفيلم رقم 39 في عالم MCU."
+    },
+    {
+      "pos": true,
+      "text": "من إخراج Anthony و Joe Russo، والسيناريو لـ Stephen McFeely و Michael Waldron."
+    },
+    {
+      "pos": false,
+      "text": "ما توفرت للحين تقييمات نقدية أو أرقام جمهور تكفي لحكم على جودته."
+    }
+  ],
+  "synopsis_ar": "أكشن ومغامرة وخيال علمي من عالم مارفل، يجمع المنتقمين وأبطال من عوالم ثانية مثل الـ Fantastic Four والـ X-Men لمواجهة Doctor Doom وسط انهيار الأكوان المتعددة. من إخراج Anthony و Joe Russo، وبطولة Robert Downey Jr. في دور Doctor Doom.",
+  "written": "2026-12-15"
+}
