@@ -1,5 +1,5 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين، بس نقد واحد بالموقع وصّله 100%.",
+  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين، وبس نقد وحدة من النقاد على Rotten Tomatoes.",
   "basis": "RT 100% (1 نقد)",
   "basis_numbers": {
     "cinemascore": null,
@@ -7,7 +7,7 @@
     "rt_count": 1
   },
   "by": "claude",
-  "en": "We don't have enough reviews for this film yet; the single critic review on record is 100%.",
+  "en": "There aren't enough reviews for this film yet; Rotten Tomatoes has only one critic review so far.",
   "fid": "elf",
   "verdict": "unknown",
   "written": "2026-12-15"
