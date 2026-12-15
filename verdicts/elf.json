@@ -1,5 +1,5 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين، وبس نقد وحدة من النقاد على Rotten Tomatoes.",
+  "ar": "الفيلم عائلي وحبّه الأطفال وبس، بس الأساس عندنا قليل: نقد واحد بس على RT وهو إيجابي. اختاره لو تبغى شي خفيف للعيال.",
   "basis": "RT 100% (1 نقد)",
   "basis_numbers": {
     "cinemascore": null,
@@ -7,8 +7,8 @@
     "rt_count": 1
   },
   "by": "claude",
-  "en": "There aren't enough reviews for this film yet; Rotten Tomatoes has only one critic review so far.",
+  "en": "A light family pick, but the basis is thin: only one critic review on RT so far, and it's positive. Pick it for a relaxed watch with kids.",
   "fid": "elf",
-  "verdict": "unknown",
+  "verdict": "mixed",
   "written": "2026-12-15"
 }
