@@ -1,0 +1,14 @@
+{
+  "ar": "كثيب: الجزء الثالث حاصل 78% على Rotten Tomatoes من 187 نقد، يعني النقاد متفقين عليه بشكل عام مع بعض التحفظات. الفيلم من إخراج Denis Villeneuve ومن بطولة Timothée Chalamet وZendaya، والقصة كاملة هي إكمال الثلاثية المبنية على روايات Frank Herbert.",
+  "basis": "RT 78% (187 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 78,
+    "rt_count": 187
+  },
+  "by": "claude",
+  "en": "Dune: Part Three holds a 78% on Rotten Tomatoes from 187 reviews, so critics are broadly positive with some reservations. Directed by Denis Villeneuve and starring Timothée Chalamet and Zendaya, it wraps up the trilogy based on Frank Herbert's novels.",
+  "fid": "dune-part-three-the-imax-experience",
+  "verdict": "mixed",
+  "written": "2026-12-16"
+}
