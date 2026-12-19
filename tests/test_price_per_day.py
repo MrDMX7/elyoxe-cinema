@@ -37,40 +37,35 @@ def test_novo_key_has_the_date():
 
 
 def test_vox_samples_each_show_date(monkeypatch):
+    import json
     from readers import vox
 
     _, d1, d2 = _days(3)
-    listing = ('<article class="cinema-summary" data-slug="yas-mall"><h3><a>Yas Mall</a></h3>'
-               '<p>Address: Yas Island, Abu Dhabi</p><a href="/showtimes/yas-mall">Showtimes</a></article>')
+    price = {"1": 50, "2": 60}
 
-    def showtimes(n):
-        return ('<article class="movie-compare"><aside class="movie-hero"><h2>X</h2></aside>'
-                '<div class="dates"><ol class="showtimes"><li><strong>Standard</strong>'
-                f'<ol><li><a class="showtime" href="/booking/000{n}-1">8:00pm</a></li></ol></li></ol></div></article>')
-    price = {1: "50.00", 2: "60.00"}
-    current = {}
+    def page(n, d):
+        table = {"region": "UAE", "date": d.isoformat(),
+                 "cinemas": [{"code": "0012", "slug": "yas-mall-abu-dhabi", "name": "Yas Mall - Abu Dhabi", "city": "abu-dhabi"}],
+                 "experiences": [{"code": "STD", "name": "STANDARD"}],
+                 "movies": [{"code": "HO1", "slug": "x", "title": "X"}],
+                 "sessions": [{"m": 0, "c": 0, "e": 0, "id": str(n), "t": f"{d.isoformat()}T20:00:00Z", "day": d.isoformat()}]}
+        chunk = '1f:["$","$L20",null,{"data":' + json.dumps(table, separators=(",", ":")) + '}]\n'
+        return f"<script>self.__next_f.push([1,{json.dumps(chunk)}])</script>"
 
     class FakeClient:
         def __init__(self, *a, **k):
             pass
 
         def get(self, url, **k):
-            if url.endswith("/cinemas"):
-                return _Resp(200, text=listing, url=url)
-            if "/showtimes/" in url:
+            if "/showtimes?d=" in url:
                 for n, d in ((1, d1), (2, d2)):
                     if f"d={d:%Y%m%d}" in url:
-                        return _Resp(200, text=showtimes(n), url=url)
-                return _Resp(200, text="", url=url)
-            for n in (1, 2):
-                if url.endswith(f"/booking/000{n}-1"):
-                    current["n"] = n
-                    return _Resp(200, text="", url=f"https://uae.voxcinemas.com/booking/o_{n}/guest")
-            if url.endswith("/seats/fetch"):
-                return _Resp(200, text="", url=url.replace("/fetch", "/processing"))
-            if url.endswith("/seats"):
-                return _Resp(200, text=f'<li class="seat" data-label="Regular" data-price="{price[current["n"]]} AED"></li>', url=url)
-            return _Resp(302, text="", url=url)
+                        return _Resp(200, text=page(n, d), url=url)
+                return _Resp(200, text=page(9, _dt.date(2020, 1, 1)), url=url)
+            if "/booking/api/seatmap?" in url:
+                n = url.split("sessionId=")[1].split("&")[0]
+                return _Resp(200, payload=[{"rowsDetail": []}, [], [{"label": "REGULAR", "price": price[n]}]], url=url)
+            return _Resp(200, text="", url=url)
 
     monkeypatch.setattr(vox, "_Client", FakeClient)
     out = vox.fetch(days=3)

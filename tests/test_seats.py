@@ -23,9 +23,7 @@ DUBAI = seats.DUBAI
 
 
 def fx(chain):
-    p = FX / (f"{chain}.html" if chain == "vox" else f"{chain}.json")
-    text = p.read_text(encoding="utf-8")
-    return text if chain == "vox" else json.loads(text)
+    return json.loads((FX / f"{chain}.json").read_text(encoding="utf-8"))
 
 
 def tally(hall):
@@ -84,13 +82,15 @@ def test_reel_sold_and_wheelchair_match_the_chains_own_count():
     assert {c["name"]: c["aed"] for c in h["classes"]} == {"Premium Front": 60.0, "Premium": 70.0}
 
 
-def test_vox_seat_table_and_legend():
+def test_vox_seat_map_and_categories():
     h = seats.normalise("vox", fx("vox"))
-    assert [r["name"] for r in h["rows"]][:2] == ["I", "H"] and h["rows"][-1]["name"] == "A"
-    assert tally(h) == {"free": 116, "taken": 20}
-    assert {c["name"]: c["aed"] for c in h["classes"]} == {"Regular": 50.0, "Preferred View": 75.0}
+    assert [r["name"] for r in h["rows"]][:2] == ["J", "H"] and h["rows"][-1]["name"] == "A"   # AISLE rows dropped
+    assert tally(h) == {"taken": 156, "free": 19, "wheelchair": 6, "blocked": 3}
+    assert {c["name"]: c["aed"] for c in h["classes"]} == {
+        "Regular": 55.0, "Wheelchair": None, "Premium View": 70.0, "Preferred View": 85.0}
     a = h["rows"][-1]
     assert {s["cls"] for s in a["seats"]} == {"Preferred View"}
+    assert h["rows"][0]["seats"][0] == {"id": "J3", "x": 2, "col": "3", "status": "taken", "cls": "Regular"}
 
 
 def test_unknown_or_broken_layouts_are_none():
@@ -98,6 +98,7 @@ def test_unknown_or_broken_layouts_are_none():
     assert seats.normalise("star", {"Records": []}) is None
     assert seats.normalise("novo", {"data": {"areas": "nope"}}) is None
     assert seats.normalise("vox", "<html>login</html>") is None
+    assert seats.normalise("vox", [{"rowsDetail": []}, [], []]) is None
 
 
 # ---------------------------------------------------------------- best seat
@@ -445,6 +446,9 @@ class FakeResp:
     def __init__(self, url, status=200, loc=None, body=""):
         self.url, self.status_code, self.headers, self.text, self.history = url, status, ({"location": loc} if loc else {}), body, []
 
+    def json(self):
+        return json.loads(self.text)
+
 
 class FakeSession:
     """curl_cffi-like: history stays empty; follows nothing when allow_redirects=False (asserted)."""
@@ -506,19 +510,18 @@ def test_deadline_stops_a_late_thread():
         m.get("https://x/b")
 
 
-def test_vox_abandons_the_order_when_the_cap_stops_mid_sample():
+def test_vox_seat_map_is_one_counted_request():
     from readers import vox
-    order = "abc_0002-1"
-    base = vox.BASE
-    routes = {f"{base}/booking/0002-1": (302, f"/booking/{order}/guest"),
-              f"{base}/booking/{order}/seats/fetch": (302, f"/booking/{order}/seats/processing")}
-    s = FakeSession(routes)
-    b = seats.Budget(cap=5, clock=Clock(), sleep=lambda d: None, reserve=1)
-    client = seats._Direct(seats._Metered(s, b, reserve_for=seats.ABANDON))
+    book = f"{vox.BASE}/booking?movieId=HO1&cinemaId=0012&seatsNumber=&sessionDate=2026-12-19&sessionId=553782&sessionCode=MAX&step=seats"
+    s = FakeSession({})
+    b = seats.Budget(cap=5, clock=Clock(), sleep=lambda d: None)
+    client = seats._Direct(seats._Metered(s, b))
+    vox._sample_prices(client, book)
+    assert [u for _, u in s.calls] == [f"{vox.BASE}/booking/api/seatmap?cinemaId=0012&sessionId=553782&region=UAE"]
+    assert b.used == 1                                                  # no order opened, nothing to abandon
+    b.used = 5
     with pytest.raises(seats._Spent):
-        vox._sample_prices(client, f"{base}/booking/0002-1")
-    urls = [u for _, u in s.calls]
-    assert any("/abandon" in u for u in urls) and b.used == 5 and len(urls) == 5
+        vox._sample_prices(client, book)
 
 
 def test_cineroyal_warm_up_is_counted_once(monkeypatch):

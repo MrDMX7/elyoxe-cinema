@@ -345,14 +345,18 @@ def test_star_extras_and_show_lang():
 
 
 def test_vox_movie_page_extras():
+    import json as _json
     from readers import vox
-    html = """<img class="poster" src="https://assets.voxcinemas.com/posters/P_1.jpg" width="480" height="686">
-    <div class="trailer"><iframe src="https://www.youtube.com/embed/KvzlWyV8d5s?rel&#x3D;0"></iframe></div>
-    <aside><p><strong>Genre:</strong> Action, Comedy</p><p><strong>Language:</strong> Arabic</p>
-    <p><strong>Subtitle(s):</strong> English</p></aside>"""
-    assert vox.movie_extras(html) == {"film_poster": "https://assets.voxcinemas.com/posters/P_1.jpg",
-                                      "film_trailer": "KvzlWyV8d5s", "film_genres": ["Action", "Comedy"],
-                                      "lang": "ar", "subs": ["en"]}
+
+    def page(*chunks):
+        return "".join(f"<script>self.__next_f.push([1,{_json.dumps(c)}])</script>" for c in chunks)
+    html = page('2a:["$","$L12",null,{"movie":{"code":"HO1","title":"X","trailers":["https://www.youtube.com/embed/KvzlWyV8d5s"]}}]\n',
+                '2b:{"videos":{"trailers":"$6:props:movie:trailers"},"genre":["Action","Comedy"],"genre_Canonical":["Action","Comedy"],',
+                '"languages":["Arabic"],"languages_Canonical":["Arabic"],"subtitles":"English","subtitles_Canonical":"English",'
+                '"urlDetails":"x-film","isAdvanceOpen":false}\n')
+    assert vox.movie_extras(html, "x-film") == {"film_trailer": "KvzlWyV8d5s", "film_genres": ["Action", "Comedy"],
+                                                "lang": "ar", "subs": ["en"]}
+    assert vox.movie_extras(html) == vox.movie_extras(html, "x-film")
     assert vox.movie_extras("<html></html>") == {}
 
 

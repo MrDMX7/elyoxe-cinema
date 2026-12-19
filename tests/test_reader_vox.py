@@ -101,29 +101,59 @@ def test_vox_hall_label_has_no_tooltip_text(data):
         assert "customized" not in s["hall_label"], s["hall_label"]
 
 
-def test_vox_legend_prices_parse():
-    from readers.vox import _legend_prices
+def _day_page(sessions, exp=("STD", "STANDARD")):
+    """A /showtimes?d= page as the site serves it: the day table inside the React flight stream."""
+    table = {"region": "UAE", "date": sessions[0]["day"], "cities": [{"slug": "abu-dhabi", "name": "Abu Dhabi"}],
+             "cinemas": [{"code": "0012", "slug": "yas-mall-abu-dhabi", "name": "Yas Mall - Abu Dhabi", "city": "abu-dhabi"}],
+             "experiences": [{"code": exp[0], "name": exp[1]}],
+             "movies": [{"code": "HO1", "slug": "x", "title": "X", "runtime": 100, "rating": "PG13", "language": "English"}],
+             "sessions": sessions}
+    chunk = '1f:["$","$L20",null,{"data":' + json.dumps(table, separators=(",", ":")) + '}]\n'
+    return f"<html><script>self.__next_f.push([1,{json.dumps(chunk)}])</script></html>"
 
-    html = ('<ul><li class="seat sold" data-label="Unavailable"></li>'
-            '<li class="seat standard" data-area="2" data-label="Regular" data-price="50.00 AED per ticket"></li>'
-            '<li class="seat preferred-view" data-area="14" data-label="Preferred View" data-price="75.00 AED per ticket"></li></ul>')
-    assert _legend_prices(html) == [{"seat": "Regular", "aed": 50.0}, {"seat": "Preferred View", "aed": 75.0}]
+
+def _session(sid, day, hhmm="20:00"):
+    return {"m": 0, "c": 0, "e": 0, "id": sid, "t": f"{day}T{hhmm}:00Z", "day": day, "status": "AVAILABLE"}
+
+
+def _seatmap(aed):
+    return [{"rowsDetail": []}, [], [{"label": "REGULAR", "price": aed}, {"label": "WHEELCHAIR", "price": 0}]]
+
+
+def test_vox_seat_prices_parse():
+    from readers.vox import _seat_prices
+
+    payload = [{"rowsDetail": []}, [], [{"label": "REGULAR", "price": 50}, {"label": "PREFERRED VIEW", "price": 75.0},
+                                        {"label": "WHEELCHAIR", "price": 0}, {"label": "REGULAR", "price": 99}]]
+    assert _seat_prices(payload) == [{"seat": "Regular", "aed": 50.0}, {"seat": "Preferred View", "aed": 75.0}]
+    assert _seat_prices({"error": "x"}) is None and _seat_prices([{}, [], []]) is None
 
 
 def test_vox_raises_when_showtimes_blocked(monkeypatch):
     from readers import vox
-
-    listing = ('<article class="cinema-summary" data-slug="yas-mall"><h3><a>Yas Mall</a></h3>'
-               '<p>Address: Yas Island, Abu Dhabi</p><a href="/showtimes/yas-mall">Showtimes</a></article>')
 
     class FakeClient:
         def __init__(self, *a, **k):
             pass
 
         def get(self, url, **k):
-            if url.endswith("/cinemas"):
-                return _Resp(200, text=listing, url=url)
             return _Resp(403, text="", url=url)
+
+    monkeypatch.setattr(vox, "_Client", FakeClient)
+    with pytest.raises(RuntimeError):
+        vox.fetch(days=2)
+
+
+def test_vox_raises_when_the_page_has_no_day_table(monkeypatch):
+    """The December 2026 rebuild answered 200 with a page the old reader found nothing in: that must fail loudly."""
+    from readers import vox
+
+    class FakeClient:
+        def __init__(self, *a, **k):
+            pass
+
+        def get(self, url, **k):
+            return _Resp(200, text="<html><body>Showtimes</body></html>", url=url)
 
     monkeypatch.setattr(vox, "_Client", FakeClient)
     with pytest.raises(RuntimeError):
@@ -147,20 +177,12 @@ def _assert_health(out, attempted=None, priced=None, error_is_none=True):
         assert isinstance(h["error"], str) and h["error"]
 
 
-def test_vox_price_health_from_mocked_guest_path(monkeypatch):
+def test_vox_price_health_from_mocked_seat_map(monkeypatch):
     import datetime as _dt
     from zoneinfo import ZoneInfo
     from readers import vox
 
     tmrw = (_dt.datetime.now(ZoneInfo("Asia/Dubai")) + _dt.timedelta(days=1)).date()
-    listing = ('<article class="cinema-summary" data-slug="yas-mall"><h3><a>Yas Mall</a></h3>'
-               '<p>Address: Yas Island, Abu Dhabi</p><a href="/showtimes/yas-mall">Showtimes</a></article>')
-    showtimes = ('<article class="movie-compare"><aside class="movie-hero"><h2>X</h2></aside>'
-                 '<div class="dates"><ol class="showtimes"><li><strong>Private Cinema <a class="tooltip">i</a>'
-                 '<div style="display:none">This session can be customized</div></strong>'
-                 '<ol><li><a class="showtime" href="/booking/0002-1">8:00pm</a></li></ol></li></ol></div></article>')
-    legend = '<li class="seat standard" data-label="Regular" data-price="50.00 AED per ticket"></li>'
-    order = "u-u-i-d_0002-1"
     visited = []
 
     class FakeClient:
@@ -169,35 +191,35 @@ def test_vox_price_health_from_mocked_guest_path(monkeypatch):
 
         def get(self, url, **k):
             visited.append(url)
-            if url.endswith("/cinemas"):
-                return _Resp(200, text=listing, url=url)
-            if "/showtimes/" in url:
-                return _Resp(200, text=showtimes if f"d={tmrw:%Y%m%d}" in url else "", url=url)
-            if url.endswith("/booking/0002-1"):
-                return _Resp(200, text="", url=f"https://uae.voxcinemas.com/booking/{order}/guest")
-            if url.endswith("/seats/fetch"):
-                return _Resp(200, text="", url=f"https://uae.voxcinemas.com/booking/{order}/seats/processing")
-            if url.endswith("/seats"):
-                return _Resp(200, text=legend, url=url)
-            return _Resp(302, text="", url=url)
+            if "/showtimes?d=" in url:
+                if f"d={tmrw:%Y%m%d}" in url:
+                    return _Resp(200, text=_day_page([_session("7001", tmrw.isoformat())], exp=("PVT", "PRIVATE CINEMA")), url=url)
+                return _Resp(200, text=_day_page([_session("6001", "2020-01-01")]), url=url)
+            if "/booking/api/seatmap?" in url:
+                return _Resp(200, payload=_seatmap(50), url=url)
+            return _Resp(200, text="<html></html>", url=url)
 
     monkeypatch.setattr(vox, "_Client", FakeClient)
     out = vox.fetch(days=2)
-    assert out["shows"][0]["hall_label"] == "Private Cinema"
-    assert out["shows"][0]["prices"] == [{"seat": "Regular", "aed": 50.0}]
-    assert any("/abandon" in u for u in visited), "guest order must be abandoned"
+    assert [c["id"] for c in out["cinemas"]] == ["vox-yas-mall-abu-dhabi"] and out["cinemas"][0]["city"] == "abu-dhabi"
+    sh = out["shows"][0]
+    assert len(out["shows"]) == 1 and (sh["date"], sh["time"]) == (tmrw.isoformat(), "20:00")
+    assert sh["hall_label"] == "Private Cinema" and sh["film_rating"] == "PG13" and sh["runtime"] == 100
+    assert sh["prices"] == [{"seat": "Regular", "aed": 50.0}]
+    assert sh["book"] == (f"https://uae.voxcinemas.com/booking?movieId=HO1&cinemaId=0012&seatsNumber=&sessionDate={tmrw.isoformat()}"
+                          "&sessionId=7001&sessionCode=PVT&step=seats")
+    assert not any(k.startswith("_") for k in sh)
+    seatmaps = [u for u in visited if "seatmap" in u]
+    assert seatmaps == ["https://uae.voxcinemas.com/booking/api/seatmap?cinemaId=0012&sessionId=7001&region=UAE"]
     _assert_health(out, attempted=1, priced=1)
 
 
 def test_vox_after_midnight_show_is_next_calendar_day():
-    """VOX's ?d= page is a business day: 12:45am after 11:15pm starts the next calendar day."""
-    from readers.vox import _parse_showtimes
+    """VOX's ?d= page is a business day: a 00:45 session listed under the 27th starts on the 28th."""
+    from readers.vox import _day_table, _parse_table
 
-    html = ('<article class="movie-compare" data-slug="always-yours-never-mine-tagalog">'
-            '<aside class="movie-hero"><h2>Always Yours, Never Mine</h2></aside>'
-            '<div class="dates"><ol class="showtimes"><li><strong>Standard</strong><ol>'
-            '<li><a class="action showtime" href="/booking/1">11:15pm</a></li>'
-            '<li><a class="action showtime" href="/booking/2">12:45am</a></li>'
-            '</ol></li></ol></div></article>')
-    got = [(s["date"], s["time"]) for s in _parse_showtimes(html, "Al Jimi Mall", "2026-10-27")]
-    assert got == [("2026-10-27", "23:15"), ("2026-10-28", "00:45")]
+    table = _day_table(_day_page([_session("1", "2026-10-27", "23:15"),
+                                  {**_session("2", "2026-10-27"), "t": "2026-10-28T00:45:00Z"}]))
+    cinemas, shows = _parse_table(table)
+    assert [(s["date"], s["time"]) for s in shows] == [("2026-10-27", "23:15"), ("2026-10-28", "00:45")]
+    assert [c["mall"] for c in cinemas] == ["Yas Mall - Abu Dhabi"]

@@ -26,7 +26,8 @@ KEEP_DAYS = 45          # a hall shape not seen again for this long is dropped
 KEEP_OCC_H = 24         # occupancy entries are kept a day (for the resample check), shown for 90 minutes
 
 # ---- the sampler's aim (W1-D3). What one seat-map sample costs in requests as seats._sampler meters it (every
-# redirect counted; VOX measured live on 2026-09-28: booking 4 hops, seats/fetch 3, seats 1, abandon 1), the extra
+# redirect counted; VOX measured live on 2026-09-28: booking 4 hops, seats/fetch 3, seats 1, abandon 1 -- its seat map
+# is one plain GET since the December 2026 rebuild, and the old weight is kept so VOX stays at a few cinemas a run), the extra
 # requests a chain's first sample makes (Reel's guest login, Cine Royal's warm-up page) and the requests kept back
 # for releasing an order. capacity() is then how many shows a chain's cap (seats.MAX_REQ) can read in one run.
 COST = {"vox": 9, "reel": 3}

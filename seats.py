@@ -20,7 +20,7 @@ Per chain (what each response exposes, and how the screen end was established):
 | novo | GET seat-layout/cinemas/<cid>/sessions/<sid> `data.areas[].row[]` | {} = aisle; Vista status 0 empty, 1 sold, other = blocked | top: Vista lists the row nearest the screen first |
 | cinemacity | POST launch/seatpreview/<uuid> `seatsLayoutModel.rows[]` | isASeat false = aisle; status 1 sold, isUnavailable or another status = blocked; no price (that is GetTickets) | top: as Novo |
 | reel | POST seats/getSeatLayout `Sourcedata.AreaEntityList[]` | Status Space = aisle, Empty, Sold, Special = wheelchair (counted in Sessions.json SeatsAvailable), other = blocked | top: the first row is the area named "Premium Front" |
-| vox | GET /booking/<order>/seats (HTML) | td.blank = aisle; .sold = taken; .wheelchair = wheelchair; a disabled input = blocked; class name from the legend li with the same data-area | top: the screen block precedes the table and the dearer "Preferred View" rows are the last |
+| vox | GET /booking/api/seatmap?cinemaId=&sessionId= `[layout, [], categories]` | a row without columns (AISLE) = aisle; seatStatus Empty, Sold, Special = wheelchair, other = blocked; class = areaCategoryName, price from the categories list | top: rowIndexZeroBased 0 is the back row (A, the dearer "Preferred View"), drawn last |
 | roxy | GET /en/seat-selection/<cinema>/<session>/<nid>/… (HTML, public: no login, no cookie) | div.seat without an input = aisle; .sold (status 7) = taken; input.wheelchair = wheelchair; status 0 = free, other = blocked; class from the input's screen-type, price from the legend span[seat-category][price-in-aed] | top: the screen image precedes the rows, and the dearer "Premium View" rows are the last |
 
 A shape is kept per physical screen where the chain names it (Star screen_name, Cine Royal screenRefId, Cinema
@@ -30,8 +30,8 @@ always its own map.
 
 Nothing here selects, holds or releases a seat, and nothing logs in (Reel's anonymous guest token, the one its
 price reader uses, is not an account — ruled acceptable in fix round 1): the sampler makes exactly the read calls
-the readers already make for prices (VOX/Reel/Novo open the same anonymous seat-less order the chain's own
-page opens, and VOX/Reel abandon it through the page's own link, as the readers do).
+the readers already make for prices (Reel/Novo open the same anonymous seat-less order the chain's own
+page opens, and Reel abandons it through the page's own link, as the reader does; VOX's seat map is a plain GET).
 """
 from __future__ import annotations
 
@@ -202,35 +202,27 @@ def _reel(raw):
 _AED = re.compile(r"([\d.]+)\s*AED")
 
 
+_VOX = {"empty": "free", "sold": "taken", "special": "wheelchair"}
+
+
 def _vox(raw):
-    if not isinstance(raw, str) or "seat-selection" not in raw:
+    if not isinstance(raw, list) or not raw or not isinstance(raw[0], dict):
         return None
-    from bs4 import BeautifulSoup   # the VOX reader's own parser
-    soup = BeautifulSoup(raw, "lxml")
-    legend, prices = {}, {}
-    for li in soup.select("li.seat[data-area][data-label]"):
-        legend.setdefault(li["data-area"], li["data-label"].strip())
-        m = _AED.search(li.get("data-price") or "")
-        if m and _num(m.group(1)): prices.setdefault(li["data-label"].strip(), float(m.group(1)))
-    table = soup.select_one("form#seat-selection table") or soup.select_one("table")
-    if table is None:
-        return None
+    from readers.vox import _seat_label, _seat_prices   # the reader's own names for the seat classes
+    prices = {p["seat"]: p["aed"] for p in _seat_prices(raw) or []}
+    detail = [r for r in raw[0].get("rowsDetail") or [] if isinstance(r, dict) and r.get("columns")]
     rows = []
-    for tr in table.select("tbody tr"):
-        seats, name = [], None
-        for i, td in enumerate(tr.find_all("td")):
-            cl = td.get("class") or []
-            if "blank" in cl:
+    # Vista lists the back row first here (row A, "Preferred View", is index 0): the screen end is the last
+    for r in sorted(detail, key=lambda r: -(r.get("rowIndexZeroBased") or 0)):
+        seats = []
+        for c in r["columns"]:
+            if not c.get("seatId"):
                 continue
-            lab = td.find("label")
-            label = (lab.get("title") if lab else None) or (td.get_text(strip=True) or f"{i}")
-            rn, _, col = label.partition("-")
-            name = name or rn
-            inp = td.find("input")
-            st = ("taken" if "sold" in cl else "wheelchair" if "wheelchair" in cl
-                  else "blocked" if inp is None or inp.has_attr("disabled") else "free")
-            seats.append(_seat(label, i, col or label, st, legend.get(td.get("data-area"), "")))
-        rows.append({"name": name or "", "seats": seats})
+            name = r.get("physicalName") or c.get("rowPhysicalName") or ""
+            seats.append(_seat(f"{name}{c['seatId']}", c.get("columnIndex") or 0, c["seatId"],
+                               _VOX.get(str(c.get("seatStatus") or "").lower(), "blocked"),
+                               _seat_label(c.get("areaCategoryName"))))
+        rows.append({"name": r.get("physicalName") or "", "seats": seats})
     return _hall(rows, "top", prices)
 
 
@@ -589,18 +581,18 @@ def _sampler(chain, budget):
     if chain == "vox":
         from readers import vox
         from curl_cffi import requests as cr
-        client = _Direct(_Metered(cr.Session(), budget, reserve_for=ABANDON), vox.UA_IMPERSONATE)
-        budget.reserve = max(budget.reserve, 1)
+        client = _Direct(_Metered(cr.Session(), budget), vox.UA_IMPERSONATE)
 
         def fn(show):
             out = {}
             try:
-                vox._sample_prices(client, show["book"], on_layout=lambda html: out.setdefault("raw", html))
+                vox._sample_prices(client, show["book"], on_layout=lambda raw: out.setdefault("raw", raw))
             except vox._Blocked as e:
                 raise _Blocked(str(e))
             return out.get("raw")
-        # booking + its redirect, seats/fetch + its redirect, seats (up to 3 tries), abandon (from the reserve)
-        return fn, lambda: 9   # measured live: ~9 per sample with every redirect counted
+        # one seat-map GET since VOX's December 2026 rebuild; the old guest-order walk took ~9, and that stays
+        # the planning weight (steps/occupancy.py COST) so VOX is still read at a handful of cinemas a run
+        return fn, lambda: 9
     if chain == "roxy":
         from readers import roxy
         from curl_cffi import requests as cr
