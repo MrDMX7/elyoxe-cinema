@@ -39,7 +39,7 @@ CHALLENGE = re.compile(r"just a moment|attention required|cf-chl|challenge-platf
 PREFLIGHT = {
     "vox": ("cffi", "https://uae.voxcinemas.com/cinemas"),
     "roxy": ("cffi", "https://www.theroxycinemas.com/"),
-    "reel": ("cffi", "https://apiuae.reelcinemas.com/webapi/api"),
+    "reel": ("cffi", "https://www.reelcinemas.com/en-ae/showtime/"),
     "star": ("requests", "https://web-api.starcinemas.ae/api/v3/external/cinemas"),
     "novo": ("requests", "https://uae-api.novocinemas.com/api/home"),
     "cineroyal": ("requests", "https://cineroyal.ae/home/nowShowing"),

@@ -53,39 +53,40 @@ def test_parse_star():
                      "genres": ["Adventure", "Comedy"], "chain": "star"}]
 
 
-VOX_HTML = """
-<article  class="movie-summary hero" data-slug="verity"data-title="Verity">
-  <div class="trailer"><div class="player"><iframe src="https://www.youtube.com/embed/abc?rel=0"></iframe></div></div>
-</article>
-<article  class="movie-summary" data-slug="digger"data-title="Digger">
-  <a href="/movies/digger"><img class="poster" src="https://assets.example/digger.png"  alt="Digger" /></a>
-  <div><h3><a href="/movies/digger">Digger</a></h3>
-  <p><strong>Release Date:</strong> 01 October 2026<br /><strong>Starring:</strong> Someone<br /></p></div>
-</article>
-"""
+def _vox_page(items):
+    import json
+    chunk = '17:["$","$L17",null,{"initialItems":' + json.dumps(items, separators=(",", ":")) + '}]\n'
+    return f"<script>self.__next_f.push([1,{json.dumps(chunk)}])</script>"
 
 
 def test_parse_vox():
-    out = coming._parse_vox(VOX_HTML)
+    out = coming._parse_vox(_vox_page([
+        {"code": "HO1", "title": "Verity", "images": {}, "videos": {"trailers": ["https://www.youtube.com/embed/c1YVm3jHwGI"]},
+         "releaseDate": None, "genres": []},
+        {"code": "HO2", "title": "Digger", "titleAlt": None, "images": {"medium": "https://assets.example/digger.png"},
+         "videos": {"trailers": []}, "releaseDate": "2026-10-01T00:00:00Z", "genres": [{"name": "Comedy"}]},
+    ]))
     assert [i["title"] for i in out] == ["Verity", "Digger"]
     verity, digger = out
-    assert verity["poster"] is None  # the hero article has no img.poster -- handled, not guessed
+    assert verity["poster"] is None and verity["trailer"] == "c1YVm3jHwGI"
     assert digger["poster"] == "https://assets.example/digger.png"
-    assert digger["release_date"] == "2026-10-01"
+    assert digger["release_date"] == "2026-10-01" and digger["genres"] == ["Comedy"]
+    assert coming._parse_vox("<html>the old page</html>") == []
 
 
-def test_parse_reel_excludes_now_showing_rereleases():
-    payload = {"value": [
-        {"ID": "HO1", "Title": "Interstellar (2014)", "IsComingSoon": True, "IsScheduledAtCinema": True,
-         "OpeningDate": "2026-09-14T00:00:00"},  # a re-release, already playing -- not coming-soon
-        {"ID": "HO2", "Title": "The Cat In The Hat", "IsComingSoon": True, "IsScheduledAtCinema": False,
-         "OpeningDate": "2026-11-05T00:00:00", "TrailerUrl": "https://youtu.be/xyz1234567z"},
-    ]}
-    out = coming._parse_reel(payload, "https://posters.example/{}.jpg")
+def test_parse_reel_excludes_now_showing_and_stale_entries():
+    payload = {"data": {"films": [
+        {"vistaId": "HO1", "title": "Interstellar (2014)", "openingDate": "2026-12-25", "sessions": [{"vistaId": "0001-1"}]},
+        {"vistaId": "HO3", "title": "Left Over", "openingDate": "2026-08-14", "sessions": []},   # never cleared by the chain
+        {"vistaId": "HO2", "title": "The Cat In The Hat", "openingDate": "2027-01-05", "sessions": [],
+         "trailerUrl": "https://youtu.be/xyz1234567z", "poster": {"url": "https://posters.example/HO2.jpg"},
+         "genres": [{"name": "Family"}], "localizations": [{"locale": "ar", "title": "القط ذو القبعة"}]},
+    ]}}
+    out = coming._parse_reel(payload, "2026-12-19")
     assert len(out) == 1
     assert out[0]["title"] == "The Cat In The Hat"
     assert out[0]["poster"] == "https://posters.example/HO2.jpg"
-    assert out[0]["release_date"] == "2026-11-05"
+    assert out[0]["release_date"] == "2027-01-05"
     assert out[0]["trailer"] == "xyz1234567z"
 
 

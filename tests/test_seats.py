@@ -82,6 +82,15 @@ def test_reel_sold_and_wheelchair_match_the_chains_own_count():
     assert {c["name"]: c["aed"] for c in h["classes"]} == {"Premium Front": 60.0, "Premium": 70.0}
 
 
+def test_reel_rebuilt_site_layout_reads_like_the_old_one():
+    h = seats.normalise("reel", fx("reel_layout"))                      # /api/seats/layout/, December 2026
+    assert [r["name"] for r in h["rows"]] == ["L", "K", "J", "H", "G", "F", "E", "D", "C", "B", "A"]   # screen end first
+    assert tally(h) == {"taken": 159, "free": 31, "wheelchair": 4}      # the body's own seatsAvailable 31 + 4 wheelchair
+    assert {c["name"]: c["aed"] for c in h["classes"]} == {"Dolby": 46.0, "Dolby Plus": 69.0, "Dolby Premium": 85.0}
+    assert h["rows"][0]["seats"][0]["cls"] == "Dolby" and h["rows"][-1]["seats"][0]["cls"] == "Dolby Premium"
+    assert [x["x"] for x in h["rows"][0]["seats"]] == sorted(x["x"] for x in h["rows"][0]["seats"])
+
+
 def test_vox_seat_map_and_categories():
     h = seats.normalise("vox", fx("vox"))
     assert [r["name"] for r in h["rows"]][:2] == ["J", "H"] and h["rows"][-1]["name"] == "A"   # AISLE rows dropped

@@ -156,22 +156,14 @@ def test_reel_samples_each_show_date_and_3d_apart(monkeypatch):
 
     _, d1, d2 = (d.isoformat() for d in _days(3))
 
-    def sess(sid, d, film="F1"):
-        return {"CinemaId": "0001", "SessionId": sid, "ScheduledFilmId": film, "Showtime": f"{d}T20:00:00",
-                "ScreenName": "Screen 1", "SessionAttributesNames": ["2D", "STANDARD"], "SeatsAvailable": 50}
-    feeds = {
-        "Cinemas.json": {"value": [{"ID": "0001", "Name": "Dubai Mall", "CinemaNationalId": "UAE"}]},
-        "Films.json": {"value": [{"ID": "F1", "Title": "X"}, {"ID": "F2", "Title": "X 3D"}]},
-        "Sessions.json": {"value": [sess("7", d1), sess("8", d2), sess("9", d1, "F2")]},
-    }
+    def sess(sid, d):
+        return {"vistaId": sid, "showtime": f"{d}T20:00:00.000Z", "sessionAttributes": ["2D", "STANDARD"],
+                "seatsAvailable": 50, "allowTicketSales": True, "soldoutStatus": None, "screen": "Screen 1",
+                "cinema": {"vistaId": "0001", "name": "Dubai Mall"}, "experience": {"code": "standard"}}
+    days = {d1: [{"vistaId": "F1", "title": "X", "sessions": [sess("7", d1)]},
+                 {"vistaId": "F2", "title": "X 3D", "sessions": [sess("9", d1)]}],
+            d2: [{"vistaId": "F1", "title": "X", "sessions": [sess("8", d2)]}]}
     sampled = []
-
-    class FakePolite:
-        def __init__(self, *a, **k):
-            pass
-
-        def get(self, url, **k):
-            return _Resp(200, feeds[url.rsplit("/", 1)[1]])
 
     class GoodClient:
         def login(self):
@@ -181,7 +173,7 @@ def test_reel_samples_each_show_date_and_3d_apart(monkeypatch):
             sampled.append(sid)
             return [{"seat": "Standard", "aed": {"7": 44.0, "8": 54.0, "9": 64.0}[sid]}]
 
-    monkeypatch.setattr(reel, "Polite", FakePolite)
+    monkeypatch.setattr(reel, "_day_films", lambda http, day: days.get(day, []))
     monkeypatch.setattr(reel, "_PriceClient", GoodClient)
     out = reel.fetch(days=3)
     assert sorted(sampled) == ["7", "8", "9"]

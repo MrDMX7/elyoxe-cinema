@@ -1,31 +1,27 @@
 """Reel Cinemas (Emaar) reader.
 
-Reel's UAE web app (reelcinemas.com) sits behind Cloudflare bot management and blocks plain
-`requests` traffic. But its own frontend loads cinema/film/session/experience data straight
-from a public, unauthenticated Vista Cinema data feed hosted on Google Cloud Storage — no
-Cloudflare, no login, no API key. See docs/probe/reel.md for how that endpoint was found.
+Reel rebuilt reelcinemas.com in December 2026: the public Vista feed on Google Cloud Storage this reader
+used to read (Cinemas/Films/Sessions.json) now answers 403, and the old booking backend
+(apiuae.reelcinemas.com) is gone. The new site is a Next.js app over a Strapi GraphQL API, behind
+Cloudflare (curl_cffi with a browser fingerprint; plain `requests` is refused).
 
-Listings (all GET, no auth, no rate limit observed — politeness gap still applied):
-    https://storage.googleapis.com/eeg-prod-reelcinema-sb/web/vista/json/Cinemas.json
-    https://storage.googleapis.com/eeg-prod-reelcinema-sb/web/vista/json/Films.json
-    https://storage.googleapis.com/eeg-prod-reelcinema-sb/web/vista/json/Sessions.json
+Listings (no auth):
+    POST https://api.reelcinemas.com/graphql   `filmsBySessionCount`, the showtimes page's own query:
+    the films with sessions on one business day, each with its sessions (cinema, experience, screen,
+    seats left). One request a day read (paged, 100 films a page). `showtime` is the Dubai wall clock
+    written with a Z; a business day runs past midnight, so yesterday's is read too for tonight's
+    late shows.
 
-Prices (live, no seat hold): the booking backend at apiuae.reelcinemas.com returns the session's
-ticket list (area + AED price) from `seats/getSeatLayout` *before* any seat is chosen — the call the
-seat-selection page makes on load. It needs a guest session, which the site itself opens
-anonymously (`auth/loginAsGuest`, no personal data), plus the `CreateMovieCookie` call that tells
-the backend which session is being viewed. No seat is ever set (`seats/setSeat` is never
-called); the seat-less order times out on its own (`BookingTimer: 300` s in the response — the
-site's `order/cancelOrder` is still called after every sample, in a `finally` — it answers 500 for an
-order with no seats, which is ignored). One sample per cinema x experience per run; any
-failure leaves that hall's `prices` None and never fails the chain. The two header/body encodings
-(RSA "source-name", 3DES cookie value) are the site's own, lifted from its public bundle
-(assets/index-*.js); see docs/probe/reel.md.
+Prices (live, no seat hold, no order):
+    GET  /api/auth/session/     sets the site's cookies
+    POST /api/auth/guest/       the site's own «continue as guest» (no personal data)
+    POST /api/seats/layout/     {"cinemaVistaId", "sessionVistaId"} -> the session's seat map with each
+                                area's name and AED price — the call the seat-selection page makes on load.
+Nothing is opened that needs cancelling. One sample per cinema x hall x day per run; any failure
+leaves that hall's `prices` None and never fails the chain.
 """
 from __future__ import annotations
 
-import base64
-import hashlib
 import json
 import re
 import sys
@@ -33,28 +29,22 @@ import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-# Price-path libraries are imported at module load on purpose: a missing library must fail
-# loudly here, not be swallowed into "prices: null" by the sampler.
-from Crypto.Cipher import DES3
-from Crypto.Util.Padding import pad
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import padding
+# imported at module load on purpose: a missing library must fail loudly here, not be swallowed
+# into "prices: null" by the sampler.
 from curl_cffi import requests as cr
 
-from readers.common import (CACHE_MISS, CITIES, HALLS, Polite, arabic_title, cache_get, cache_set,
+from readers.common import (CACHE_MISS, CITIES, HALLS, arabic_title, cache_get, cache_set,
                             city_of, keep_layout, lang_key, slug, subs_keys, youtube_id, fmt3d as _fmt3d)
 
-BASE = "https://storage.googleapis.com/eeg-prod-reelcinema-sb/web/vista/json"
-# the site's own poster path (bundle: e4(id) = `${$3}/vista/movie_images/${id}.jpg`, 300x450)
-POSTER = "https://storage.googleapis.com/eeg-prod-reelcinema-sb/web/vista/movie_images/{}.jpg"
-API = "https://apiuae.reelcinemas.com/webapi/api"
+GRAPHQL = "https://api.reelcinemas.com/graphql"
 SITE = "https://www.reelcinemas.com"
 CHAIN = "reel"
 DUBAI = ZoneInfo("Asia/Dubai")
+PAGE = 100
 
-# Address per Reel UAE cinema id. Cinemas.json carries no address at all, so a UAE cinema with
-# live sessions but no entry here is an error (a new/reopened site) — fetch() raises rather than
-# dropping it or inventing an address.
+# Address per Reel UAE cinema id. The API carries no address at all, so a cinema with live sessions
+# but no entry here is an error (a new/reopened site, or another country's) — fetch() raises rather
+# than dropping it or inventing an address.
 _CINEMA_ADDR_HINTS = {
     "0001": "The Dubai Mall, Downtown Dubai, Dubai, UAE",
     "0002": "Dubai Marina Mall, Dubai Marina, Dubai, UAE",
@@ -65,7 +55,7 @@ _CINEMA_ADDR_HINTS = {
     "0007": "Al Ghurair Centre, Deira, Dubai, UAE",
 }
 
-# Reel "Experience" codes (SessionAttributesNames, upper-cased) -> our hall enum. Ruling 2026-09-26:
+# Reel "Experience" codes (sessionAttributes, upper-cased) -> our hall enum. Ruling 2026-09-26:
 # MAX/GOLD are VOX brand names, so another chain's format screens (Dolby Cinema, Infinity Vision)
 # are OTHER with the raw screen name kept; a recliner comfort tier (Reel Premium) is VIP.
 _EXPERIENCE_HALL = {
@@ -83,119 +73,112 @@ _NAME_FALLBACK = (("IMAX", "IMAX", "IMAX"), ("SCREENX", "SCREENX", "SCREENX"),
                   ("PREMIUM", "VIP", "PREMIUM"), ("JUNIOR", "KIDS", "REELJUNIOR"),
                   ("4DX", "4DX", "4DX"), ("MX4D", "4DX", "4DX"))
 
-# --- the site's own request encodings (public bundle constants) ---------------------------
-_RSA_PUB = (
-    "MIIBCgKCAQEAzQaysjNdk7PI3WMNgVgAH6CDtMdrE+aNi9ULVIYWOm6gFSD6Jjiws5wuWTpMq6QPlQRQvj9cAG/DnUkf7o+t2y09"
-    "PjK9NYyHGuRP2jX7ojoXKfdiraEeljgT137JpShcJlkp+k00PnQdEOsUKNLSvPO+guhcjw6Ugu/FJmxWmw6APtrf8FKKe7pFzmQS"
-    "HTKScgGJanVWbr85J5HL1n+KTQUVmb9xLHvTEYCXdG+5h4xS/OvkURdjCzBeYRJFWn40YjjHKeo2KD3Zz9bXmbv5ZwvJ+LIok8PG"
-    "EyE5SVkoYlIS19ssN8a/Fem86H00YxswU4r1qHCZHsxbnj9SeXm9OwIDAQAB"
-)
-_COOKIE_KEY_SEED = b"ReelCinemasWeb"
-
-
-def _source_name() -> str:
-    """`source-name` header: base64(RSA-PKCS1v1.5("web")) with the bundle's public key."""
-    body = "\n".join(_RSA_PUB[i:i + 64] for i in range(0, len(_RSA_PUB), 64))
-    pem = f"-----BEGIN RSA PUBLIC KEY-----\n{body}\n-----END RSA PUBLIC KEY-----\n".encode()
-    key = serialization.load_pem_public_key(pem)
-    return base64.b64encode(key.encrypt(b"web", padding.PKCS1v15())).decode()
-
-
-def _cookie_value(obj: dict) -> str:
-    """CreateMovieCookie body: 3DES-ECB(md5 key) of the JSON, url-safe base64 — as the bundle's X1()."""
-    h = hashlib.md5(_COOKIE_KEY_SEED).hexdigest()
-    key = bytes.fromhex(h + h[:16])
-    ct = DES3.new(key, DES3.MODE_ECB).encrypt(pad(json.dumps(obj, separators=(",", ":")).encode(), 8))
-    return base64.b64encode(ct).decode().replace("/", "_").replace("+", "-")
+_FILMS_QUERY = """query ShowtimeFilms($locale: I18NLocaleCode, $filters: FilmFiltersInput, $pagination: PaginationArg, $upcomingOnly: Boolean, $start: DateTime!, $end: DateTime!) {
+  filmsBySessionCount(filters: $filters, pagination: $pagination, locale: $locale, upcomingOnly: $upcomingOnly) {
+    pageInfo { page pageCount total }
+    nodes { vistaId title slug runtime rating language subtitle trailerUrl
+      poster { url } genres { name } localizations { locale title }
+      sessions(filters: {sessionBusinessDate: {gte: $start, lte: $end}}, pagination: {limit: 500}, sort: ["showtime:asc"]) {
+        vistaId showtime sessionAttributes soldoutStatus seatsAvailable allowTicketSales screen
+        cinema { vistaId name }
+        experience { code }
+      } } } }"""
 
 
 class _SampleError(Exception):
     pass
 
 
-class _PriceClient:
-    """Guest session against apiuae.reelcinemas.com (curl_cffi: the API is behind Cloudflare)."""
+class _Http:
+    """One browser-fingerprinted session (curl_cffi: the site is behind Cloudflare), a politeness
+    gap between calls."""
 
     def __init__(self):
         self._time = time
         self.s = cr.Session(impersonate="chrome")
-        self.h = {"Origin": SITE, "Referer": SITE + "/", "Accept": "application/json, text/plain, */*"}
+        self.h = {"Origin": SITE, "Referer": SITE + "/en-ae/showtime/", "Accept": "application/json"}
         self._last = 0.0
-        self.ok = False
-        self.on_layout = None   # seats.py: called with each getSeatLayout body read
 
-    def _call(self, method: str, path: str, **kw):
+    def _call(self, method: str, url: str, **kw):
         wait = 1.1 - (self._time.monotonic() - self._last)
         if wait > 0:
             self._time.sleep(wait)
         self._last = self._time.monotonic()
-        headers = {**self.h, "source-name": _source_name()}
-        return self.s.request(method, f"{API}/{path}", headers=headers, timeout=30, **kw)
+        return self.s.request(method, url, headers=self.h, timeout=30, **kw)
+
+
+class _PriceClient(_Http):
+    """Reads seat maps once login() has opened the guest session."""
+
+    def __init__(self):
+        super().__init__()
+        self.ok = False
+        self.on_layout = None   # seats.py: called with each seat-layout body read
 
     def login(self) -> str | None:
         """Open the anonymous guest session. Returns None on success, else an error string."""
-        r = self._call("POST", "auth/loginAsGuest", json={})
+        self._call("GET", f"{SITE}/api/auth/session/")
+        r = self._call("POST", f"{SITE}/api/auth/guest/", json={})
         try:
             body = r.json() if r.status_code == 200 else {}
         except ValueError:
             body = {}
-        token = (((body or {}).get("tokens") or {}).get("access") or {}).get("token")
-        self.ok = bool(token) and body.get("statusCode") == 1
-        if self.ok:  # the site's axios interceptor sends the guest access token as a Bearer
-            self.h["Authorization"] = f"Bearer {token}"
-            return None
-        return f"loginAsGuest failed: status={r.status_code} statusCode={(body or {}).get('statusCode')}"
+        self.ok = isinstance(body, dict) and bool(body.get("ok"))
+        return None if self.ok else f"guest session failed: status={r.status_code}"
 
-    def sample(self, cinema_id: str, session_id: str, experience: str, screen: str) -> list[dict] | None:
-        """Read one session's ticket list. Raises _SampleError with the step that failed."""
-        info = {"CinemaId": cinema_id, "SessionId": session_id, "Experience": experience, "ScreenName": screen}
-        user_session = ""
+    def sample(self, cinema_id: str, session_id: str, experience: str = "", screen: str = "") -> list[dict] | None:
+        """Read one session's area prices. Raises _SampleError with the step that failed."""
+        r = self._call("POST", f"{SITE}/api/seats/layout/",
+                       json={"cinemaVistaId": cinema_id, "sessionVistaId": session_id})
+        if r.status_code != 200:
+            raise _SampleError(f"seats/layout status={r.status_code}")
         try:
-            r = self._call("POST", "booking/CreateMovieCookie", json={"value": _cookie_value(info)})
-            if r.status_code != 200:
-                raise _SampleError(f"CreateMovieCookie status={r.status_code} (cookie key rotated?)")
-            r = self._call("POST", "seats/getSeatLayout?IsCancel=false&sessionId=", json={})
-            if r.status_code != 200:
-                raise _SampleError(f"getSeatLayout status={r.status_code}")
             body = r.json() or {}
-            src = body.get("Sourcedata") or {}
-            if body.get("statusCode") != 1 or not isinstance(src, dict):
-                raise _SampleError(f"getSeatLayout statusCode={body.get('statusCode')} "
-                                   f"{str(body.get('statusMessage'))[:80]!r}")
-            try:
-                user_session = json.loads(src.get("BInfo") or "{}").get("UserSessionId") or ""
-            except (TypeError, ValueError):
-                user_session = ""
-            if self.on_layout:
-                self.on_layout(body)
-            return self._parse(src)
-        finally:
-            # abandon the guest order through the site's own cancel call, every time (ruling
-            # 2026-09-26). It answers 500 for an order with no seats; that is expected and ignored.
-            try:
-                self._call("POST", "order/cancelOrder",
-                           json={"OptionalClientId": "211.111.111.200", "CinemaId": cinema_id,
-                                 "UserSessionId": user_session})
-            except Exception as e:  # network error on the courtesy cancel: note it, carry on
-                print(f"[readers.reel] cancelOrder failed: {e!r}", file=sys.stderr)
+        except ValueError:
+            raise _SampleError("seats/layout: not JSON")
+        layout = body.get("layout") if isinstance(body, dict) else None
+        if not isinstance(layout, dict) or not layout.get("areas"):
+            raise _SampleError("seats/layout: no areas")
+        if self.on_layout:
+            self.on_layout(body)
+        return self._parse(layout)
 
     @staticmethod
-    def _parse(src: dict) -> list[dict] | None:
-        areas = {a.get("AreaCode"): (a.get("AreaDescription") or "").strip()
-                 for a in src.get("AreaEntityList") or []}
+    def _parse(layout: dict) -> list[dict] | None:
         out: dict[str, float] = {}
-        for t in src.get("TicketList") or []:
-            aed = t.get("PriceInAed")
-            if t.get("IsFreeTicket") or not aed or aed <= 0:
-                continue
-            seat = areas.get(t.get("AreaCode")) or (t.get("TicketDescription") or "").strip()
-            if seat and seat not in out:  # first listed ticket per area = the headline fare
+        for a in layout.get("areas") or []:
+            seat, aed = (a.get("description") or "").strip(), a.get("price")
+            if seat and isinstance(aed, (int, float)) and aed > 0 and seat not in out:
                 out[seat] = float(aed)
         return [{"seat": k, "aed": v} for k, v in out.items()] or None
 
 
+def _day_films(http, day: str) -> list[dict]:
+    """The film nodes (with their sessions) of one business day, every page."""
+    start, end = f"{day}T00:00:00.000Z", f"{day}T23:59:59.999Z"
+    nodes, page = [], 1
+    while True:
+        variables = {"locale": "en", "pagination": {"page": page, "pageSize": PAGE}, "upcomingOnly": False,
+                     "start": start, "end": end,
+                     "filters": {"and": [{"sessions": {"sessionBusinessDate": {"gte": start, "lte": end}}}]}}
+        r = http._call("POST", GRAPHQL, json={"operationName": "ShowtimeFilms", "query": _FILMS_QUERY,
+                                              "variables": variables})
+        try:
+            body = r.json() if r.status_code == 200 else {}
+        except ValueError:
+            body = {}
+        got = ((body or {}).get("data") or {}).get("filmsBySessionCount")
+        if not isinstance(got, dict):
+            err = "; ".join(str(e.get("message"))[:120] for e in (body or {}).get("errors") or [])
+            raise RuntimeError(f"reel: showtimes query failed for {day} (status={r.status_code}) {err}".strip())
+        nodes += got.get("nodes") or []
+        if page >= ((got.get("pageInfo") or {}).get("pageCount") or 1):
+            return nodes
+        page += 1
+
+
 def _hall_of(session: dict) -> tuple[str, str, str]:
-    """Return (hall, hall_label, experience_code) for a Vista session record."""
+    """Return (hall, hall_label, experience_code) for a session's attributes and screen name."""
     attrs = [a.upper() for a in (session.get("SessionAttributesNames") or [])]
     screen_name = (session.get("ScreenName") or "").strip()
     for attr in _EXPERIENCE_HALL:  # dict order = priority (Dolby beats Infinity Vision)
@@ -210,7 +193,7 @@ def _hall_of(session: dict) -> tuple[str, str, str]:
 
 
 def _slugify(title: str) -> str:
-    """Mirror Reel's own frontend slug function (i3 in the bundle)."""
+    """Reel's film-page slug, for a film the API gives none for."""
     s = title.lower().replace("&", "-and-")
     s = re.sub(r"[^a-z0-9-]+", "-", s)
     s = re.sub(r"-+", "-", s)
@@ -224,64 +207,65 @@ def _clean(s: str | None) -> str | None:
     return s or None
 
 
-def _num(v) -> float | None:
-    try:
-        return float(v) if v not in (None, "") else None
-    except (TypeError, ValueError):
-        return None
+def _title_ar(film: dict) -> str | None:
+    for loc in film.get("localizations") or []:
+        if (loc.get("locale") or "") == "ar":
+            return arabic_title(loc.get("title"))
+    return None
 
 
-def film_extras(film: dict, genre_names: dict) -> dict:
-    """Poster, trailer, genres, language and subtitles one Films.json record states."""
-    out: dict = {"film_poster": POSTER.format(film["ID"])} if film.get("ID") else {}
-    yt = youtube_id(film.get("TrailerUrl"))
+def film_extras(film: dict) -> dict:
+    """Poster, trailer, genres, language and subtitles one film node states."""
+    out: dict = {}
+    poster = (film.get("poster") or {}).get("url")
+    if poster:
+        out["film_poster"] = poster
+    yt = youtube_id(film.get("trailerUrl"))
     if yt:
         out["film_trailer"] = yt
-    genres = [genre_names[g] for g in (film.get("GenreId"), film.get("GenreId2"), film.get("GenreId3"))
-              if g and genre_names.get(g)]
+    genres = [g["name"].strip() for g in film.get("genres") or [] if (g.get("name") or "").strip()]
     if genres:
         out["film_genres"] = genres
-    lang = lang_key(_clean(film.get("Language")))
+    lang = lang_key(_clean(film.get("language")))
     if lang:
         out["lang"] = lang
-    subs = subs_keys(_clean(film.get("SubTitle")))
+    subs = subs_keys(_clean(film.get("subtitle")))
     if subs:
         out["subs"] = subs
     return out
 
 
 def fetch(days: int = 2, prices: bool = True, cache: dict | None = None) -> dict:
-    http = Polite(gap=1.0)
-
-    cinemas_raw = http.get(f"{BASE}/Cinemas.json").json()["value"]
-    films_raw = http.get(f"{BASE}/Films.json").json()["value"]
-    sessions_raw = http.get(f"{BASE}/Sessions.json").json()["value"]
-
-    films_by_id = {f["ID"]: f for f in films_raw}
-    try:  # genre names: a failure only costs the genres
-        genre_names = {g["ID"]: (g.get("Name") or "").strip()
-                       for g in http.get(f"{BASE}/FilmGenres.json").json()["value"]}
-    except Exception:
-        genre_names = {}
-
+    http = _Http()
     now = datetime.now(DUBAI)
     today = now.date()
     target_dates = {(today + timedelta(days=d)).isoformat() for d in range(max(days, 1))}
 
-    uae = {c["ID"]: c for c in cinemas_raw if c.get("CinemaNationalId") == "UAE"}
-    in_window = [s for s in sessions_raw
-                 if s.get("CinemaId") in uae and (s.get("Showtime") or "")[:10] in target_dates]
-    live_ids = sorted({s["CinemaId"] for s in in_window})
+    # yesterday's business day carries tonight's after-midnight shows
+    films, seen = [], set()
+    for d in range(-1, max(days, 1)):
+        films += _day_films(http, (today + timedelta(days=d)).isoformat())
+
+    in_window = []
+    for film in films:
+        for s in film.get("sessions") or []:
+            cid = (s.get("cinema") or {}).get("vistaId")
+            showtime = s.get("showtime") or ""
+            if not cid or not s.get("vistaId") or s["vistaId"] in seen or showtime[:10] not in target_dates:
+                continue
+            seen.add(s["vistaId"])
+            in_window.append((film, s, cid))
+
+    names = {cid: (s["cinema"].get("name") or "").strip() for _, s, cid in in_window}
+    live_ids = sorted(names)
     missing = [cid for cid in live_ids if cid not in _CINEMA_ADDR_HINTS]
     if missing:
-        raise ValueError(f"reel: UAE cinema(s) with live sessions but no address hint: "
-                         f"{[(m, uae[m].get('Name')) for m in missing]}")
+        raise ValueError(f"reel: cinema(s) with live sessions but no address hint: "
+                         f"{[(m, names[m]) for m in missing]}")
 
     cinemas, cinema_id_of = [], {}
     for cid in live_ids:
-        c = uae[cid]
-        addr = _CINEMA_ADDR_HINTS[cid]
-        name = c["Name"]
+        addr, name = _CINEMA_ADDR_HINTS[cid], names[cid]
         city = city_of(name, addr) or "dubai"
         if city not in CITIES:
             raise ValueError(f"reel: no city for {name!r}")
@@ -290,59 +274,61 @@ def fetch(days: int = 2, prices: bool = True, cache: dict | None = None) -> dict
             "id": cinema_id_of[cid],
             "chain": CHAIN,
             "name": f"Reel Cinemas {name}",
-            "name_ar": _clean(c.get("NameAlt")),
+            "name_ar": None,
             "city": city,
             "mall": name,
             "address": addr,
             "maps": None,
-            "lat": _num(c.get("Latitude")),
-            "lng": _num(c.get("Longitude")),
+            "lat": None,
+            "lng": None,
         })
 
     shows, sample_for = [], {}
-    for s in in_window:
-        showtime = s.get("Showtime") or ""
+    for film, s, cid in in_window:
+        showtime = s["showtime"]
         if "T" not in showtime:
             continue
         date_part, time_part = showtime.split("T", 1)
-        film = films_by_id.get(s.get("ScheduledFilmId"))
-        if not film:
-            continue
-        hall, hall_label, code = _hall_of(s)
+        title = _clean(film.get("title")) or ""
+        screen = (s.get("screen") or "").strip()
+        attrs = list(s.get("sessionAttributes") or [])
+        exp = ((s.get("experience") or {}).get("code") or "").strip()
+        if exp:
+            attrs.append(exp)   # the experience the site files the session under, when no attribute says it
+        hall, hall_label, code = _hall_of({"SessionAttributesNames": attrs, "ScreenName": screen})
         if hall not in HALLS:
             hall = "OTHER"
         # resolved hall in the key (no OTHER<->Standard sharing), and the show date: weekday/weekend
         # prices differ, so each cinema x hall is sampled once per day; a 3D title is its own key
-        key = (s["CinemaId"], hall, code, date_part, _fmt3d(film.get("Title")))
+        key = (cid, hall, code, date_part, _fmt3d(title))
         # sample a session that hasn't started (an hour's margin) and still sells seats
-        start = datetime.fromisoformat(showtime).replace(tzinfo=DUBAI)
-        if (key not in sample_for and start > now + timedelta(hours=1)
-                and (s.get("SeatsAvailable") or 0) > 0 and s.get("AllowTicketSales", True)):
-            cookie_exp = "STANDARD" if code.startswith("OTHER:") else code
-            sample_for[key] = (s["CinemaId"], s["SessionId"], cookie_exp, (s.get("ScreenName") or "").strip())
-        film_id = film["ID"]
+        start = datetime.fromisoformat(showtime[:19]).replace(tzinfo=DUBAI)
+        sid_code = "STANDARD" if code.startswith("OTHER:") else code
+        if (key not in sample_for and start > now + timedelta(hours=1) and (s.get("seatsAvailable") or 0) > 0
+                and s.get("allowTicketSales", True) is not False and not s.get("soldoutStatus")):
+            sample_for[key] = (cid, s["vistaId"], sid_code, screen)
+        film_id = film.get("vistaId") or ""
         shows.append({
-            "cinema": cinema_id_of[s["CinemaId"]],
-            "film_title": _clean(film.get("Title")) or "",
-            "film_title_ar": arabic_title(film.get("TitleAlt")),
-            "film_lang": _clean(film.get("Language")),
-            "film_rating": _clean(film.get("Rating")),
-            "runtime": film.get("RunTime"),
+            "cinema": cinema_id_of[cid],
+            "film_title": title,
+            "film_title_ar": _title_ar(film),
+            "film_lang": _clean(film.get("language")),
+            "film_rating": _clean(film.get("rating")),
+            "runtime": film.get("runtime"),
             "date": date_part,
             "time": time_part[:5],
             "hall": hall,
             "hall_label": hall_label,
             "prices": key,  # resolved below
-            "book": f"{SITE}/en-ae/movie-details/{film_id}/{_slugify(film['Title'])}",
+            "book": f"{SITE}/en-ae/movie-details/{film_id}/{film.get('slug') or _slugify(title)}/",
             # the session, for seats.py's occupancy sample (stripped before publishing)
-            "_sid": "|".join((s["CinemaId"], str(s["SessionId"]), "STANDARD" if code.startswith("OTHER:") else code,
-                              (s.get("ScreenName") or "").strip())),
-            "_screen": (s.get("ScreenName") or "").strip() or None,
-            **film_extras(film, genre_names),
+            "_sid": "|".join((cid, str(s["vistaId"]), sid_code, screen)),
+            "_screen": screen or None,
+            **film_extras(film),
         })
 
     if not shows:
-        raise RuntimeError("reel: zero shows in the window — Sessions.json stale or feed moved")
+        raise RuntimeError("reel: zero shows in the window — the showtimes query came back empty")
 
     price_of: dict = {}
     health = {"attempted": 0, "priced": 0, "error": None}
@@ -360,7 +346,7 @@ def fetch(days: int = 2, prices: bool = True, cache: dict | None = None) -> dict
         try:  # constructing the curl_cffi session is part of the price path: it must not fail the chain
             pc = _PriceClient()
             err = pc.login()
-        except Exception as e:  # session construction, network, Cloudflare or crypto failure
+        except Exception as e:  # session construction, network or Cloudflare failure
             err = f"price client/guest login raised {e!r}"
         if err:
             health["error"] = err
@@ -385,7 +371,7 @@ def fetch(days: int = 2, prices: bool = True, cache: dict | None = None) -> dict
             for e in errors:
                 print(f"[readers.reel] price sample failed: {e}", file=sys.stderr)
             if health["attempted"] and not health["priced"]:
-                health["error"] = f"0/{health['attempted']} samples priced; first: {errors[0] if errors else 'empty ticket lists'}"
+                health["error"] = f"0/{health['attempted']} samples priced; first: {errors[0] if errors else 'empty areas'}"
     for sh in shows:
         sh["prices"] = price_of.get(sh["prices"])
 
@@ -393,7 +379,5 @@ def fetch(days: int = 2, prices: bool = True, cache: dict | None = None) -> dict
 
 
 if __name__ == "__main__":
-    import sys
-
     data = fetch()
     json.dump(data, sys.stdout, ensure_ascii=False, indent=2)

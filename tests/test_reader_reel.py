@@ -92,7 +92,7 @@ class _Resp:
 
 def test_reel_fixture_has_live_prices(data):
     priced = [s for s in data["shows"] if s["prices"]]
-    assert priced, "no priced show: the guest getSeatLayout sample failed for every hall"
+    assert priced, "no priced show: the guest seat-layout sample failed for every hall"
 
 
 def test_reel_no_vox_brands(data):
@@ -107,20 +107,63 @@ def test_reel_hall_mapping():
     assert _hall_of({"SessionAttributesNames": ["2D", "PLATINUM"], "ScreenName": "Platinum 1"})[0] == "SUITES"
 
 
+def _film(sessions, **kw):
+    return {"vistaId": "F1", "title": "X", "slug": "x", "runtime": 100, "rating": "PG13", "language": "English",
+            "sessions": sessions, **kw}
+
+
+def _session(sid, when, cinema=("0001", "Dubai Mall"), attrs=("2D", "STANDARD"), screen="Screen 1", **kw):
+    return {"vistaId": sid, "showtime": f"{when}.000Z", "sessionAttributes": list(attrs), "seatsAvailable": 50,
+            "allowTicketSales": True, "soldoutStatus": None, "screen": screen,
+            "cinema": {"vistaId": cinema[0], "name": cinema[1]}, "experience": {"code": "standard"}, **kw}
+
+
+def _tomorrow():
+    import datetime as _dt
+    from zoneinfo import ZoneInfo
+    return (_dt.datetime.now(ZoneInfo("Asia/Dubai")) + _dt.timedelta(days=1)).date().isoformat()
+
+
 def test_reel_raises_on_zero_shows(monkeypatch):
     from readers import reel
 
-    class FakePolite:
-        def __init__(self, *a, **k):
-            pass
-
-        def get(self, url, **k):
-            if url.endswith("Cinemas.json"):
-                return _Resp(200, {"value": [{"ID": "0001", "Name": "Dubai Mall", "CinemaNationalId": "UAE"}]})
-            return _Resp(200, {"value": []})
-
-    monkeypatch.setattr(reel, "Polite", FakePolite)
+    monkeypatch.setattr(reel, "_day_films", lambda http, day: [])
     with pytest.raises(RuntimeError):
+        reel.fetch(days=2, prices=False)
+
+
+def test_reel_reads_the_rebuilt_sites_showtimes(monkeypatch):
+    """One session listed under two business days is one show; a late show is filed under its own date."""
+    from readers import reel
+
+    tmrw = _tomorrow()
+    late = _session("0001-2", f"{tmrw}T00:30:00", attrs=("INFINITY V", "DOLBY"), screen="Dolby Screen 7",
+                    experience={"code": "dolby"})
+    films = [_film([_session("0001-1", f"{tmrw}T20:00:00"), late],
+                   poster={"url": "https://storage.example/p.jpg"}, localizations=[{"locale": "ar", "title": "إكس"}]),
+             _film([_session("0006-9", f"{tmrw}T21:15:00", cinema=("0006", "The Springs Souk"), attrs=("2D",),
+                             screen="Reel Junior Screen 6", experience={"code": "reeljunior"})], vistaId="F2", title="Y", slug=None)]
+    monkeypatch.setattr(reel, "_day_films", lambda http, day: films)      # every day read returns the same sessions
+    out = reel.fetch(days=2, prices=False)
+    assert [c["id"] for c in out["cinemas"]] == ["reel-dubai-mall", "reel-the-springs-souk"]
+    assert out["cinemas"][0]["name"] == "Reel Cinemas Dubai Mall" and out["cinemas"][0]["city"] == "dubai"
+    shows = {sh["_sid"].split("|")[1]: sh for sh in out["shows"]}
+    assert sorted(shows) == ["0001-1", "0001-2", "0006-9"] and len(out["shows"]) == 3
+    a, b, c = shows["0001-1"], shows["0001-2"], shows["0006-9"]
+    assert (a["date"], a["time"], a["hall"], a["hall_label"]) == (tmrw, "20:00", "Standard", "Screen 1")
+    assert a["film_title_ar"] == "إكس" and a["film_poster"] == "https://storage.example/p.jpg" and a["lang"] == "en"
+    assert a["book"] == "https://www.reelcinemas.com/en-ae/movie-details/F1/x/"
+    assert a["_sid"] == "0001|0001-1|STANDARD|Screen 1" and a["prices"] is None
+    assert (b["time"], b["hall"], b["hall_label"]) == ("00:30", "OTHER", "Dolby Screen 7")
+    assert (c["hall"], c["book"]) == ("KIDS", "https://www.reelcinemas.com/en-ae/movie-details/F2/y/")   # the experience, no attribute
+
+
+def test_reel_unknown_cinema_is_an_error(monkeypatch):
+    from readers import reel
+
+    films = [_film([_session("0042-1", f"{_tomorrow()}T20:00:00", cinema=("0042", "New Mall"))])]
+    monkeypatch.setattr(reel, "_day_films", lambda http, day: films)
+    with pytest.raises(ValueError):
         reel.fetch(days=2, prices=False)
 
 
@@ -148,57 +191,51 @@ def test_reel_unknown_screen_has_its_own_price_key():
     assert hall == "OTHER" and code != "STANDARD"
 
 
-def test_reel_cancel_order_always_called_even_on_failure(monkeypatch):
+def test_reel_sample_reads_the_area_prices_and_opens_no_order(monkeypatch):
     from readers import reel
 
     pc = reel._PriceClient()
-    paths = []
+    calls, kept = [], []
+    layout = {"layout": {"areas": [{"description": "Premium Front", "price": 65, "rows": []},
+                                   {"description": "Premium", "price": 75, "rows": []},
+                                   {"description": "Free", "price": 0, "rows": []}]}}
 
-    def fake_call(method, path, **kw):
-        paths.append(path)
-        if path.startswith("seats/getSeatLayout"):
-            return _Resp(200, {"statusCode": 11, "statusMessage": "problem"})
-        if path == "order/cancelOrder":
-            return _Resp(500, {"code": 500})
+    def fake_call(method, url, **kw):
+        calls.append((method, url.replace(reel.SITE, ""), kw.get("json")))
+        if url.endswith("/api/auth/guest/"):
+            return _Resp(200, {"ok": True, "guest": True})
+        if url.endswith("/api/seats/layout/"):
+            return _Resp(200, layout) if kw["json"]["sessionVistaId"] == "0001-1" else _Resp(401, {"error": "x"})
         return _Resp(200, {})
 
     monkeypatch.setattr(pc, "_call", fake_call)
+    pc.on_layout = kept.append
+    assert pc.login() is None
+    assert pc.sample("0001", "0001-1", "PREMIUM", "Premium 17") == [{"seat": "Premium Front", "aed": 65.0},
+                                                                    {"seat": "Premium", "aed": 75.0}]
+    assert kept == [layout]
     with pytest.raises(reel._SampleError):
-        pc.sample("0001", "1", "STANDARD", "Screen 1")
-    assert paths[-1] == "order/cancelOrder"
+        pc.sample("0001", "0001-2", "PREMIUM", "Premium 17")
+    assert calls == [("GET", "/api/auth/session/", None), ("POST", "/api/auth/guest/", {}),
+                     ("POST", "/api/seats/layout/", {"cinemaVistaId": "0001", "sessionVistaId": "0001-1"}),
+                     ("POST", "/api/seats/layout/", {"cinemaVistaId": "0001", "sessionVistaId": "0001-2"})]
 
 
 def test_reel_price_health_login_failure_sets_error(monkeypatch, capsys):
-    import datetime as _dt
-    from zoneinfo import ZoneInfo
     from readers import reel
 
-    tmrw = (_dt.datetime.now(ZoneInfo("Asia/Dubai")) + _dt.timedelta(days=1)).date().isoformat()
-    feeds = {
-        "Cinemas.json": {"value": [{"ID": "0001", "Name": "Dubai Mall", "CinemaNationalId": "UAE"}]},
-        "Films.json": {"value": [{"ID": "F1", "Title": "X"}]},
-        "Sessions.json": {"value": [{"CinemaId": "0001", "SessionId": "7", "ScheduledFilmId": "F1",
-                                     "Showtime": f"{tmrw}T20:00:00", "ScreenName": "Screen 1",
-                                     "SessionAttributesNames": ["2D", "STANDARD"], "SeatsAvailable": 50}]},
-    }
-
-    class FakePolite:
-        def __init__(self, *a, **k):
-            pass
-
-        def get(self, url, **k):
-            return _Resp(200, feeds[url.rsplit("/", 1)[1]])
+    films = [_film([_session("0001-7", f"{_tomorrow()}T20:00:00")])]
 
     class FakeClient:
         def login(self):
-            return "loginAsGuest failed: status=403 statusCode=None"
+            return "guest session failed: status=403"
 
-    monkeypatch.setattr(reel, "Polite", FakePolite)
+    monkeypatch.setattr(reel, "_day_films", lambda http, day: films)
     monkeypatch.setattr(reel, "_PriceClient", FakeClient)
     out = reel.fetch(days=2)
     assert out["shows"][0]["prices"] is None
     _assert_health(out, attempted=0, priced=0, error_is_none=False)
-    assert "loginAsGuest" in capsys.readouterr().err
+    assert "guest session failed" in capsys.readouterr().err
 
     class BrokenClient:
         def __init__(self):

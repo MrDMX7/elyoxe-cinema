@@ -372,11 +372,12 @@ def test_roxy_movie_page_extras():
 
 def test_reel_novo_cineroyal_cinemacity_extras():
     from readers import cinemacity, cineroyal, novo, reel
-    ex = reel.film_extras({"ID": "HO1", "TrailerUrl": "https://www.youtube.com/watch?v=Uu2QK9Z9X5E",
-                           "GenreId": "01", "GenreId2": "09", "Language": " Hindi\r", "SubTitle": " Arabic | English "},
-                          {"01": "Action"})
-    assert ex == {"film_poster": reel.POSTER.format("HO1"), "film_trailer": "Uu2QK9Z9X5E",
+    ex = reel.film_extras({"vistaId": "HO1", "trailerUrl": "https://www.youtube.com/watch?v=Uu2QK9Z9X5E",
+                           "poster": {"url": "https://storage.example/HO1.jpg"}, "genres": [{"name": "Action"}, {"name": " "}],
+                           "language": " Hindi\r", "subtitle": " Arabic | English "})
+    assert ex == {"film_poster": "https://storage.example/HO1.jpg", "film_trailer": "Uu2QK9Z9X5E",
                   "film_genres": ["Action"], "lang": "hi", "subs": ["ar", "en"]}
+    assert reel.film_extras({"vistaId": "HO2", "poster": None, "genres": None}) == {}
     ex = novo.movie_extras({"movie_title": "Enna Vilai (Tamil)", "movie_image_url": "https://n/p.jpg",
                             "movie_trailer_link": "", "movie_genre": [{"genre_name": "Drama"}],
                             "language": {"lang_name": "Tamil"}, "subtitle_language": {"lang_name": "Arabic & English"}})

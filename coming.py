@@ -20,12 +20,13 @@ Chain notes (docs/probe/*.md has the readers' own probe notes; these hosts were 
     warns about this) so the real signal is `coming_soon_order is not None`.
   - star: GET {BASE}/coming-soon-movies (readers/star.py's own `BASE` + public `TOKEN`) — a
     dedicated endpoint, no filtering needed.
-  - vox: GET {BASE}/movies/comingsoon (readers/vox.py's own `BASE`) — a server-rendered listing
-    page (Akamai blocks plain requests here exactly as the reader's docstring describes, so this
-    uses the same curl_cffi impersonation).
-  - reel: GET {API}/Films.json (readers/reel.py's own googleapis `BASE`) carries `IsComingSoon`
-    and `IsScheduledAtCinema` on every film; a true "not yet playing" film has the first true and
-    the second false (a re-release can have both true — that's "now showing", excluded).
+  - vox: GET {BASE}/movies/comingsoon (readers/vox.py's own `BASE`) — a Next.js page since the
+    December 2026 rebuild; the films are the `initialItems` list in its flight stream (Akamai blocks
+    plain requests here exactly as the reader's docstring describes, so this uses the same
+    curl_cffi impersonation).
+  - reel: POST {GRAPHQL} (readers/reel.py's own Strapi endpoint) `films` with `isComingSoon`; the
+    flag stays true on films already playing and on old entries, so a true "not yet playing" film
+    has no session and an opening date that has not passed.
   - roxy: GET /en (readers/roxy.py's own `BASE`) is server-rendered and includes a hidden
     "Coming Soon" accordion tab with the same info a movie page would have — one request instead
     of the reader's per-movie schedule calls.
@@ -38,6 +39,7 @@ Chain notes (docs/probe/*.md has the readers' own probe notes; these hosts were 
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 import time
@@ -133,22 +135,31 @@ def fetch_star() -> list[dict]:
 
 
 # ---------------------------------------------------------------- vox
-_VOX_ARTICLE = re.compile(r"<article\s+class=\"movie-summary[^\"]*\"\s*data-slug=\"([^\"]*)\"\s*"
-                          r"data-title=\"([^\"]*)\".*?</article>", re.S)
-_VOX_POSTER = re.compile(r'<img class="poster" src="([^"]+)"')
-_VOX_RELEASE = re.compile(r"Release Date:</strong>\s*([^<]+?)\s*<br")
+_VOX_ITEMS = '"initialItems":'
 
 
 def _parse_vox(html_text: str) -> list[dict]:
+    from readers.vox import _flight
+
+    flight = _flight(html_text)
+    at = flight.find(_VOX_ITEMS)
+    if at < 0:
+        return []
+    try:
+        items, _ = json.JSONDecoder().raw_decode(flight, at + len(_VOX_ITEMS))
+    except ValueError:
+        return []
     out = []
-    for m in _VOX_ARTICLE.finditer(html_text):
-        block, title = m.group(0), m.group(2)
+    for m in items if isinstance(items, list) else []:
+        title = (m.get("title") or "").strip() if isinstance(m, dict) else ""
         if not title:
             continue
-        poster_m = _VOX_POSTER.search(block)
-        rel_m = _VOX_RELEASE.search(block)
-        out.append(_item(title, "vox", release_date=rel_m.group(1) if rel_m else None,
-                          poster=poster_m.group(1) if poster_m else None))
+        images = m.get("images") or {}
+        trailers = (m.get("videos") or {}).get("trailers") or []
+        out.append(_item(title, "vox", title_ar=arabic_title(m.get("titleAlt")), release_date=m.get("releaseDate"),
+                          poster=images.get("medium") or images.get("thumbnail"),
+                          trailer=trailers[0] if trailers else None,
+                          genres=[g.get("name") for g in m.get("genres") or [] if g.get("name")]))
     return out
 
 
@@ -165,26 +176,32 @@ def fetch_vox() -> list[dict]:
 
 
 # ---------------------------------------------------------------- reel
-def _parse_reel(payload: dict, poster_tpl: str) -> list[dict]:
-    films = (payload or {}).get("value") or []
+_REEL_QUERY = """{ films(filters: {isComingSoon: {eq: true}}, pagination: {limit: 200}) {
+  vistaId title openingDate trailerUrl poster { url } genres { name } localizations { locale title }
+  sessions(pagination: {limit: 1}) { vistaId } } }"""
+
+
+def _parse_reel(payload: dict, today: str) -> list[dict]:
+    films = ((payload or {}).get("data") or {}).get("films") or []
     out = []
     for f in films:
-        if not (f.get("IsComingSoon") and not f.get("IsScheduledAtCinema")):
+        opens = (f.get("openingDate") or "")[:10]
+        if f.get("sessions") or not opens or opens < today:
             continue
-        fid = f.get("ID")
-        out.append(_item(f.get("Title"), "reel", release_date=f.get("OpeningDate"),
-                          poster=poster_tpl.format(fid) if fid else None, trailer=f.get("TrailerUrl")))
+        title_ar = next((loc.get("title") for loc in f.get("localizations") or [] if loc.get("locale") == "ar"), None)
+        out.append(_item((f.get("title") or "").strip(), "reel", title_ar=arabic_title(title_ar), release_date=opens,
+                          poster=(f.get("poster") or {}).get("url"), trailer=f.get("trailerUrl"),
+                          genres=[g.get("name") for g in f.get("genres") or [] if g.get("name")] or None))
     return out
 
 
 def fetch_reel() -> list[dict]:
-    from readers.reel import BASE, POSTER
+    from readers.reel import DUBAI, GRAPHQL, _Http
 
-    http = Polite(gap=GAP)
-    r = http.get(f"{BASE}/Films.json")
-    if r is None or r.status_code != 200:
-        raise RuntimeError(f"reel: /Films.json failed (status={getattr(r, 'status_code', None)})")
-    return _parse_reel(r.json(), POSTER)
+    r = _Http()._call("POST", GRAPHQL, json={"query": _REEL_QUERY})
+    if r is None or r.status_code != 200 or not isinstance((r.json() or {}).get("data"), dict):
+        raise RuntimeError(f"reel: coming-soon query failed (status={getattr(r, 'status_code', None)})")
+    return _parse_reel(r.json(), datetime.now(DUBAI).date().isoformat())
 
 
 # ---------------------------------------------------------------- roxy

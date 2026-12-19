@@ -19,7 +19,7 @@ Per chain (what each response exposes, and how the screen end was established):
 | cineroyal | POST getSeatsByScreenRef `rowSeats` | image B_Img_011 = aisle; seatFlag 0 = blocked, internetBooked 0 = taken (the page's seatClicked() refuses both) | bottom: rows by rowName as the page sorts them; the dearest tier (Premium) is row A, the cheapest (Standard) the last rows |
 | novo | GET seat-layout/cinemas/<cid>/sessions/<sid> `data.areas[].row[]` | {} = aisle; Vista status 0 empty, 1 sold, other = blocked | top: Vista lists the row nearest the screen first |
 | cinemacity | POST launch/seatpreview/<uuid> `seatsLayoutModel.rows[]` | isASeat false = aisle; status 1 sold, isUnavailable or another status = blocked; no price (that is GetTickets) | top: as Novo |
-| reel | POST seats/getSeatLayout `Sourcedata.AreaEntityList[]` | Status Space = aisle, Empty, Sold, Special = wheelchair (counted in Sessions.json SeatsAvailable), other = blocked | top: the first row is the area named "Premium Front" |
+| reel | POST /api/seats/layout/ `layout.areas[].rows[].seats[]` (the old site's `Sourcedata.AreaEntityList[]` is still read) | status space = aisle, available, sold, wheelchair, other = blocked; class = the area's description, price on the area | top: rowIndex 0 is the back row (A, the dearer tier, with the wheelchair seats), drawn last |
 | vox | GET /booking/api/seatmap?cinemaId=&sessionId= `[layout, [], categories]` | a row without columns (AISLE) = aisle; seatStatus Empty, Sold, Special = wheelchair, other = blocked; class = areaCategoryName, price from the categories list | top: rowIndexZeroBased 0 is the back row (A, the dearer "Preferred View"), drawn last |
 | roxy | GET /en/seat-selection/<cinema>/<session>/<nid>/… (HTML, public: no login, no cookie) | div.seat without an input = aisle; .sold (status 7) = taken; input.wheelchair = wheelchair; status 0 = free, other = blocked; class from the input's screen-type, price from the legend span[seat-category][price-in-aed] | top: the screen image precedes the rows, and the dearer "Premium View" rows are the last |
 
@@ -177,7 +177,32 @@ def _cinemacity(raw):
 _REEL = {"empty": "free", "sold": "taken", "special": "wheelchair"}
 
 
+_REEL_NEW = {"available": "free", "sold": "taken", "wheelchair": "wheelchair"}
+
+
+def _reel_layout(layout):
+    """The rebuilt site's seat map (December 2026): areas hold the rows, a row can span two areas."""
+    rows, prices = {}, {}
+    for a in layout["areas"]:
+        cls = (a.get("description") or "").strip()
+        if cls and _num(a.get("price")): prices.setdefault(cls, float(a["price"]))
+        for r in a.get("rows") or []:
+            for s in r.get("seats") or []:
+                code = (s.get("status") or "").strip().lower()
+                if code in ("space", "") or not s.get("label"):
+                    continue
+                key = (s.get("rowIndex") if isinstance(s.get("rowIndex"), int) else 0, s.get("rowName") or r.get("rowName") or "")
+                rows.setdefault(key, []).append((s.get("columnIndex") or 0, _seat(
+                    s["label"], s.get("columnIndex") or 0, s.get("number"), _REEL_NEW.get(code, "blocked"), cls)))
+    out = [{"name": k[1], "seats": [seat for _, seat in sorted(v, key=lambda x: x[0])]}
+           for k, v in sorted(rows.items(), key=lambda kv: -kv[0][0])]
+    return _hall(out, "top", prices)
+
+
 def _reel(raw):
+    layout = (raw or {}).get("layout") if isinstance(raw, dict) else None
+    if isinstance(layout, dict) and layout.get("areas"):
+        return _reel_layout(layout)
     src = (raw or {}).get("Sourcedata") if isinstance(raw, dict) else None
     if not isinstance(src, dict) or not src.get("AreaEntityList"):
         return None
@@ -558,8 +583,7 @@ def _sampler(chain, budget):
         from readers import reel
         pc = reel._PriceClient()
         pc._time = type("_NoGap", (), {"monotonic": staticmethod(time.monotonic), "sleep": staticmethod(lambda s: None)})
-        pc.s = _Metered(pc.s, budget, reserve_for=ABANDON)
-        budget.reserve = max(budget.reserve, 1)
+        pc.s = _Metered(pc.s, budget)
         state = {"login": None}
 
         def fn(show):
@@ -577,7 +601,7 @@ def _sampler(chain, budget):
             finally:
                 pc.on_layout = None
             return out.get("raw")
-        return fn, lambda: 3 if state["login"] else 4   # (guest login) + cookie + layout + cancel
+        return fn, lambda: 1 if state["login"] else 3   # (session cookie + guest login) + layout
     if chain == "vox":
         from readers import vox
         from curl_cffi import requests as cr
