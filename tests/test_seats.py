@@ -89,6 +89,8 @@ def test_reel_rebuilt_site_layout_reads_like_the_old_one():
     assert {c["name"]: c["aed"] for c in h["classes"]} == {"Dolby": 46.0, "Dolby Plus": 69.0, "Dolby Premium": 85.0}
     assert h["rows"][0]["seats"][0]["cls"] == "Dolby" and h["rows"][-1]["seats"][0]["cls"] == "Dolby Premium"
     assert [x["x"] for x in h["rows"][0]["seats"]] == sorted(x["x"] for x in h["rows"][0]["seats"])
+    l = h["rows"][0]["seats"]                                           # the chain draws seat 1 on the left
+    assert (l[0]["id"], l[0]["x"]) == ("L1", 5) and (l[-1]["id"], l[-1]["x"]) == ("L16", 20)
 
 
 def test_vox_seat_map_and_categories():

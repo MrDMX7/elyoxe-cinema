@@ -183,6 +183,9 @@ _REEL_NEW = {"available": "free", "sold": "taken", "wheelchair": "wheelchair"}
 def _reel_layout(layout):
     """The rebuilt site's seat map (December 2026): areas hold the rows, a row can span two areas."""
     rows, prices = {}, {}
+    # the chain's page draws a row in the order sent, the highest columnIndex (seat 1) on the left
+    last = max((s.get("columnIndex") or 0 for a in layout["areas"] for r in a.get("rows") or [] for s in r.get("seats") or []),
+               default=0)
     for a in layout["areas"]:
         cls = (a.get("description") or "").strip()
         if cls and _num(a.get("price")): prices.setdefault(cls, float(a["price"]))
@@ -192,8 +195,8 @@ def _reel_layout(layout):
                 if code in ("space", "") or not s.get("label"):
                     continue
                 key = (s.get("rowIndex") if isinstance(s.get("rowIndex"), int) else 0, s.get("rowName") or r.get("rowName") or "")
-                rows.setdefault(key, []).append((s.get("columnIndex") or 0, _seat(
-                    s["label"], s.get("columnIndex") or 0, s.get("number"), _REEL_NEW.get(code, "blocked"), cls)))
+                x = last - (s.get("columnIndex") or 0)
+                rows.setdefault(key, []).append((x, _seat(s["label"], x, s.get("number"), _REEL_NEW.get(code, "blocked"), cls)))
     out = [{"name": k[1], "seats": [seat for _, seat in sorted(v, key=lambda x: x[0])]}
            for k, v in sorted(rows.items(), key=lambda kv: -kv[0][0])]
     return _hall(out, "top", prices)
