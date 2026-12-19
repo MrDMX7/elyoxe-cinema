@@ -393,11 +393,12 @@ rules:
       value: 25
       included_halls: ["SUITES"]
       box_office_only: true
-      valid_until: "2026-12-16"
+      valid_until: "2027-12-16"
       note_ar: "عند الشباك يشمل قاعات SUITES فقط — للتذاكر العادية اشترِ حزمة عبر تطبيق فزعة"
       source: "https://www.fazaa.ae/offers/view/reel-cinema"
       # re-read in the Fazaa app 2026-11-19: «Up to 25%», counter discount on Platinum Suites + F&B only, «until 16/12/2026»
-      checked: "2026-11-19"
+      # 2026-12-19: renewed on fazaa.ae, same terms, «Offer available until 16/12/27»
+      checked: "2026-12-19"
       confidence: official
     esaad:
       # 2026-11-19: Emaar Entertainment (Reel's owner) lists it on its own page, and the Esaad app shows «Reel Cinemas —

@@ -10,47 +10,50 @@ import discounts  # noqa: E402
 
 DATA = discounts.load()
 RULES = DATA["rules"]
+# These tests check the arithmetic on the real rules, not whether an offer is still running: a rule passing its
+# valid_until must never fail the gate (Reel + Fazaa did on 2026-12-17 and nothing published for 2.5 days).
+TODAY = "2026-11-20"
 
 
 def test_star_fazaa_20_percent_on_52_50():
-    price, note = discounts.apply(52.50, "star", "Standard", "fazaa", RULES)
+    price, note = discounts.apply(52.50, "star", "Standard", "fazaa", RULES, today=TODAY)
     assert price == 42.0
     assert isinstance(note, str) and note
 
 
 def test_vox_fazaa_gives_nothing():
-    price, note = discounts.apply(46.0, "vox", "Standard", "fazaa", RULES)
+    price, note = discounts.apply(46.0, "vox", "Standard", "fazaa", RULES, today=TODAY)
     assert price is None
     assert isinstance(note, str) and note
 
 
 def test_bogo_bank_halves_the_price():
     # VOX + Emirates NBD is BOGO per discounts.yaml.
-    price, note = discounts.apply(46.0, "vox", "Standard", "enbd", RULES)
+    price, note = discounts.apply(46.0, "vox", "Standard", "enbd", RULES, today=TODAY)
     assert price == 23.0
     assert "مجاناً" in note
 
 
 def test_excluded_hall_gives_nothing():
     # Novo + Esaad excludes IMAX.
-    price, note = discounts.apply(52.0, "novo", "IMAX", "esaad", RULES)
+    price, note = discounts.apply(52.0, "novo", "IMAX", "esaad", RULES, today=TODAY)
     assert price is None
     assert isinstance(note, str) and note
 
 
 def test_included_halls_restricts_to_that_hall():
     # Reel + Fazaa is box-office only on SUITES.
-    price_in, _ = discounts.apply(100.0, "reel", "SUITES", "fazaa", RULES)
-    price_out, note_out = discounts.apply(50.0, "reel", "Standard", "fazaa", RULES)
+    price_in, _ = discounts.apply(100.0, "reel", "SUITES", "fazaa", RULES, today=TODAY)
+    price_out, note_out = discounts.apply(50.0, "reel", "Standard", "fazaa", RULES, today=TODAY)
     assert price_in == 75.0
     assert price_out is None
     assert isinstance(note_out, str) and note_out
 
 
 def test_unknown_chain_or_card_gives_nothing():
-    price, note = discounts.apply(50.0, "no-such-chain", "Standard", "fazaa", RULES)
+    price, note = discounts.apply(50.0, "no-such-chain", "Standard", "fazaa", RULES, today=TODAY)
     assert price is None and note
-    price, note = discounts.apply(50.0, "vox", "Standard", "no-such-card", RULES)
+    price, note = discounts.apply(50.0, "vox", "Standard", "no-such-card", RULES, today=TODAY)
     assert price is None and note
 
 
