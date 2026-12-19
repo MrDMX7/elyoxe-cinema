@@ -1,14 +1,14 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين.",
-  "basis": "",
+  "ar": "النقاد مب متحمسين لـ«المنتقمون: يوم القيامة» — 40% على RT، بس الجمهور رفع الرقم لـ84%. روبرت داوني جونيور يمثّل دكتور دووم بقوة، لكن الفيلم تقيل بسبب كثرة الشخصيات.",
+  "basis": "RT نقاد 40% (300 نقد) · الجمهور 84%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": null,
-    "rt_count": null
+    "rt": 40,
+    "rt_count": 300
   },
-  "by": "template",
-  "en": "Not enough ratings yet.",
+  "by": "claude",
+  "en": "Critics are lukewarm on Avengers: Doomsday with 40% on Rotten Tomatoes, while audiences are far warmer at 84%. Robert Downey Jr.'s menacing Doctor Doom is the highlight, but the film strains under its crowded cast.",
   "fid": "avengers-doomsday",
-  "verdict": "unknown",
-  "written": "2026-12-15"
+  "verdict": "mixed",
+  "written": "2026-12-19"
 }

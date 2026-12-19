@@ -1,14 +1,14 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين.",
-  "basis": "",
+  "ar": "المخطوفة فيلم أنيميشن عائلي من إخراج Hayao Miyazaki، ونال 96% في Rotten Tomatoes من النقاد و99% من الجمهور. اللغة يابانية، ومدته 125 دقيقة.",
+  "basis": "RT 96% (226 نقد) · الجمهور 99%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": null,
-    "rt_count": null
+    "rt": 96,
+    "rt_count": 226
   },
-  "by": "template",
-  "en": "Not enough ratings yet.",
+  "by": "claude",
+  "en": "Spirited Away, directed by Hayao Miyazaki, is a Japanese animated family film rated 96% by critics and 99% by audiences on Rotten Tomatoes. It runs 125 minutes.",
   "fid": "spirited-away",
-  "verdict": "unknown",
-  "written": "2026-11-19"
+  "verdict": "yes",
+  "written": "2026-12-19"
 }

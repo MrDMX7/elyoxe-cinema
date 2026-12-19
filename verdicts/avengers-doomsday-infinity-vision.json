@@ -1,14 +1,14 @@
 {
-  "ar": "ما لقينا تقييمات كافية لهالفيلم للحين.",
-  "basis": "",
+  "ar": "النقاد على RT قيّموه بـ40% من 300 نقد، والجمهور أعطاه 84%، فالانطباع متباين بين الطرفين. الإجماع يقول روبرت داوني جونيور يدّي دكتور دوم تهديد يناسبه، بس الفيلم يتعثر من كثر الشخصيات.",
+  "basis": "RT 40% (300 نقد) · الجمهور 84%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": null,
-    "rt_count": null
+    "rt": 40,
+    "rt_count": 300
   },
-  "by": "template",
-  "en": "Not enough ratings yet.",
+  "by": "claude",
+  "en": "Critics gave it 40% on Rotten Tomatoes across 300 reviews, while audiences scored it 84%. Downey Jr.'s Doctor Doom is praised, but the film struggles under its crowded cast.",
   "fid": "avengers-doomsday-infinity-vision",
-  "verdict": "unknown",
-  "written": "2026-12-15"
+  "verdict": "mixed",
+  "written": "2026-12-19"
 }
