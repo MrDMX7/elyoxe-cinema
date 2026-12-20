@@ -19,10 +19,11 @@
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KEEP_DAYS = 45          # a hall shape not seen again for this long is dropped
+REEL_LEFT = datetime(2026, 12, 19, 17, 21, tzinfo=timezone(timedelta(hours=4)))   # see run(): Reel's mirrored shapes
 KEEP_OCC_H = 24         # occupancy entries are kept a day (for the resample check), shown for 90 minutes
 
 # ---- the sampler's aim (W1-D3). What one seat-map sample costs in requests as seats._sampler meters it (every
@@ -121,6 +122,17 @@ def run(data, ctx):
     if sm.get("v") != 2:                     # the first format keyed by label only: start again
         sm = {}
     halls, maps = dict(sm.get("halls") or {}), dict(sm.get("maps") or {})
+    # Reel shapes kept before the reader drew seat 1 on the left (first run 2026-12-19 17:21) are the mirror of
+    # the chain's own map, and only the one screen a day's price sample lands on is read again: turn the rest once
+    for hk, v in list(halls.items()):
+        at = parse(v.get("at"))
+        if hk.startswith("reel-") and not v.get("f") and at and at < REEL_LEFT and v.get("m") in maps:
+            shape = seats.mirrored(maps[v["m"]])
+            key = seats.shape_key(shape)
+            maps[key] = shape
+            base, _, screen = hk.rpartition("|")
+            del halls[hk]
+            halls[base + "|#" + key if screen.startswith("#") else hk] = {**v, "m": key, "f": 1}
     with seats._LOCK:
         kept = dict(seats.KEPT)
         seats.KEPT.clear()

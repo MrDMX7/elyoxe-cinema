@@ -90,7 +90,8 @@ def test_reel_rebuilt_site_layout_reads_like_the_old_one():
     assert h["rows"][0]["seats"][0]["cls"] == "Dolby" and h["rows"][-1]["seats"][0]["cls"] == "Dolby Premium"
     assert [x["x"] for x in h["rows"][0]["seats"]] == sorted(x["x"] for x in h["rows"][0]["seats"])
     l = h["rows"][0]["seats"]                                           # the chain draws seat 1 on the left
-    assert (l[0]["id"], l[0]["x"]) == ("L1", 5) and (l[-1]["id"], l[-1]["x"]) == ("L16", 20)
+    assert (l[0]["id"], l[0]["x"]) == ("L1", 4) and (l[-1]["id"], l[-1]["x"]) == ("L16", 19)
+    assert min(x["x"] for r in h["rows"] for x in r["seats"]) == 0      # a seatless end column takes no room
 
 
 def test_vox_seat_map_and_categories():
@@ -281,6 +282,26 @@ def test_step_strips_sid_keeps_maps_and_attaches_only_fresh(tmp_path, monkeypatc
     assert d["shows"][0]["seatmap"] == k == d["shows"][1]["seatmap"] and "seatmap" not in d["shows"][2]
     assert set(d["seatmaps"]["maps"]) == {"k1", k}
     assert seats.KEPT == {}
+
+
+def test_step_turns_reel_shapes_kept_before_the_fix_once(tmp_path):
+    mod = step()
+    seats.KEPT.clear()
+    old = {"s": "top", "c": [["Dolby", 60]], "r": [["L", "....0000"], ["A", "....00.0..00"]]}
+    new = {"s": "top", "c": [["Dolby", 60]], "r": [["L", "....0000"], ["A", "00..0.00"]]}
+    ko, kn = seats.shape_key(old), seats.shape_key(new)
+    sm = {"v": 2, "maps": {ko: old}, "halls": {
+        "reel-dubai-mall|Dolby|7": {"m": ko, "at": "2026-12-18T00:30:00+04:00"},       # kept mirrored
+        "reel-dubai-mall|Dolby|8": {"m": ko, "at": "2026-12-20T00:30:00+04:00"},       # read again since: left alone
+        "reel-dubai-mall|Dolby|#" + ko: {"m": ko, "at": "2026-12-18T00:30:00+04:00"},  # no screen named: key follows
+        "n1|2D|3": {"m": ko, "at": "2026-12-18T00:30:00+04:00"}}}                      # another chain
+    (tmp_path / "seatmaps.json").write_text(json.dumps(sm), encoding="utf-8")
+    for _ in range(2):                                                                 # the second run changes nothing
+        mod.run(data_with([]), {"offline": True, "now": "2026-12-20T10:00:00+04:00", "data_dir": str(tmp_path)})
+        got = json.loads((tmp_path / "seatmaps.json").read_text(encoding="utf-8"))
+        assert seats.mirrored(old) == new and got["maps"] == {ko: old, kn: new}
+        assert {k: v["m"] for k, v in got["halls"].items()} == {
+            "reel-dubai-mall|Dolby|7": kn, "reel-dubai-mall|Dolby|8": ko, "reel-dubai-mall|Dolby|#" + kn: kn, "n1|2D|3": ko}
 
 
 def test_step_survives_a_corrupt_state_file(tmp_path):
