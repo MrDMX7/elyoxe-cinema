@@ -1,0 +1,14 @@
+{
+  "ar": "كيكي لخدمة التوصيل فيلم عائلي فانتازي من 1989 حبّه النقاد؛ 98% على Rotten Tomatoes من 48 نقد، والجمهور 89%.",
+  "basis": "RT 98% (48 نقد) · الجمهور 89%",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 98,
+    "rt_count": 48
+  },
+  "by": "claude",
+  "en": "Kiki's Delivery Service is a 1989 family fantasy that critics loved, scoring 98% on Rotten Tomatoes from 48 reviews, with audiences at 89%.",
+  "fid": "kiki-s-delivery-service",
+  "verdict": "yes",
+  "written": "2026-12-21"
+}
