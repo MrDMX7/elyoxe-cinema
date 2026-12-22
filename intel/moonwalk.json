@@ -1,0 +1,26 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "moonwalk",
+  "fun_fact": {
+    "source": "ويكيبيديا",
+    "text": "A. R. Rahman يظهر كممثل لأول مرة في هالفيلم، ويجمعه بـPrabhu Deva بعد 30 سنة."
+  },
+  "has_plot": false,
+  "next_check": "2026-12-26",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم من نوع عائلي وكوميدي موسيقي، وفيه أغان من تأليف A. R. Rahman."
+    },
+    {
+      "pos": false,
+      "text": "ما لقينا تقييمات نقدية كافية لهالفيلم للحين، فالحكم ما يزال غير واضح."
+    }
+  ],
+  "synopsis_ar": "Moonwalk فيلم كوميدي موسيقي من لغة التاميل، كتبه وأخرجه Manoj Nirmala Sreedharan، ويقوده Prabhu Deva مع Yogi Babu وAju Varghese وArjun Ashokan. A. R. Rahman لحّن الأغاني وغنّى ستّ منها، ويظهر فيه ممثلا لأول مرة.",
+  "written": "2026-12-23"
+}
