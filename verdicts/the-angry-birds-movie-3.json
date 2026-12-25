@@ -1,14 +1,14 @@
 {
-  "ar": "الطيور الغاضبة الفلم 3 مب مضمون، RT يعطيه 40% من 10 نقد، فالنقاد ما كانوا متحمسين وايد. بس لو تبغي فيلم عائلي خفيف وكوميدي للأطفال، ممكن يناسبك.",
-  "basis": "RT 40% (10 نقد)",
+  "ar": "الطيور الغاضبة الفلم 3 نزل بتقييم نقاد ضعيف على RT، 26% بس من 23 نقد. الجمهور أعلى بـ82%، بس الفرق كبير وبحاجة إنك تحسب.",
+  "basis": "RT 26% (23 نقد) · الجمهور 82%",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": 40,
-    "rt_count": 10
+    "rt": 26,
+    "rt_count": 23
   },
   "by": "claude",
-  "en": "The Angry Birds Movie 3 has a mixed critical reception at 40% on Rotten Tomatoes from 10 reviews, but it may suit families looking for a light animated comedy.",
+  "en": "The Angry Birds Movie 3 scored a weak 26% from critics on Rotten Tomatoes across 23 reviews, while audiences gave it 82%.",
   "fid": "the-angry-birds-movie-3",
-  "verdict": "mixed",
-  "written": "2026-12-22"
+  "verdict": "skip",
+  "written": "2026-12-25"
 }
