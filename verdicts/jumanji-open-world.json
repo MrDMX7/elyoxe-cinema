@@ -1,14 +1,14 @@
 {
-  "ar": "جومانجي 4 مدته 121 دقيقة، وتقييم النقاد على RT وصل 51% من 41 نقد، يعني الآراء متفاوتة. الفيلم الياي من سلسلة الكوميديا والمغامرة بجوّ ترفيهي، بس ما يبيّن كفاية إذا كان بيعجبك.",
-  "basis": "RT 51% (41 نقد)",
+  "ar": "جومانجي 4 فيه جاذبية بفضل نجومه الأربعة، بس المعادلة صارت مكررة وكأنك تلعب نفس المرحلة من اللعبة مرة ثانية. 44% من 70 نقد على Rotten Tomatoes، ومدته 121 دقيقة.",
+  "basis": "RT 44% (70 نقد)",
   "basis_numbers": {
     "cinemascore": null,
-    "rt": 51,
-    "rt_count": 41
+    "rt": 44,
+    "rt_count": 70
   },
   "by": "claude",
-  "en": "Jumanji: Open World runs 121 minutes and sits at 51% on Rotten Tomatoes from 41 critics, so reviews are mixed. It's a fun action-adventure comedy, but the critical picture isn't a clear recommendation either way.",
+  "en": "Jumanji: Open World keeps some charm from its four stars, but the formula now feels like replaying the same video game level. It holds 44% from 70 critics on Rotten Tomatoes, runs 121 minutes.",
   "fid": "jumanji-open-world",
   "verdict": "mixed",
-  "written": "2026-12-23"
+  "written": "2026-12-26"
 }
