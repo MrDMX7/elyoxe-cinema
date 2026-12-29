@@ -1,0 +1,23 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "reality",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2027-01-02",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم دراما عائلية عن عائلة كبيرة تدير فندقا اسمه Anandam وتعتمد عليه في معيشتها."
+    },
+    {
+      "pos": false,
+      "text": "ما توفرت لنا أرقام تقييم نقدي (Rotten Tomatoes أو Metacritic) لهالفيلم للحين، فالحكم بعده مفتوح."
+    }
+  ],
+  "synopsis_ar": "عائلة كبيرة تدير فندقا اسمه Anandam، وعليه يعتمدون في معيشتهم وسط ضغوط الطبقة الوسطى، من أقساط شهرية وديون عائلية متراكمة.",
+  "written": "2026-12-30"
+}

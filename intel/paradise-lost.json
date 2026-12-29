@@ -1,0 +1,23 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "paradise-lost",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2027-01-02",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم من إخراج يون سانغ-هو ومبني على رواية Black Inferno لأوه سونغ-إيون"
+    },
+    {
+      "pos": true,
+      "text": "الفيلم من نوع الإثارة النفسية وفيه عنصر دراما"
+    }
+  ],
+  "synopsis_ar": "كوري جنوبي من عام 2026 من إخراج يون سانغ-هو، يتابع أحداثا تبدأ حين يعود الصبي سون-وو إلى بيته بعد تسع سنوات من اختفائه.",
+  "written": "2026-12-30"
+}

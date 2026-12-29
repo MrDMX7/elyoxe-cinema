@@ -1,0 +1,23 @@
+{
+  "audience": [],
+  "by": "claude",
+  "consensus_ar": null,
+  "ending": null,
+  "fid": "pendulum",
+  "fun_fact": null,
+  "has_plot": false,
+  "next_check": "2027-01-02",
+  "qa": [],
+  "reasons": [
+    {
+      "pos": true,
+      "text": "الفيلم من إنتاج 2025 ويندرج تحت أنواع الرعب والإثارة، وهذا كل ما نعرفه عنه بهذا الطلب."
+    },
+    {
+      "pos": false,
+      "text": "ما لقينا تقييمات كافية لهالفيلم للحين لنحكم على جودته بثقة."
+    }
+  ],
+  "synopsis_ar": null,
+  "written": "2026-12-30"
+}
