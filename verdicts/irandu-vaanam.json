@@ -1,0 +1,14 @@
+{
+  "ar": "تاميلي رومانسي دراما عن معلّمة ومذيعة راديو يتقاربون عبر إذاعة مجتمعية. التقييم وايد قليل، بس الأساس نقد واحد على RT بنسبة 100%.",
+  "basis": "RT 100% (1 نقد)",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 100,
+    "rt_count": 1
+  },
+  "by": "claude",
+  "en": "A Tamil romantic drama about a teacher and a radio jockey who bond through a community radio station. Only one critic review on Rotten Tomatoes so far, rated 100%.",
+  "fid": "irandu-vaanam",
+  "verdict": "mixed",
+  "written": "2026-12-29"
+}
