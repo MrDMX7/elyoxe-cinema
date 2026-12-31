@@ -1,0 +1,14 @@
+{
+  "ar": "«اصطناعي» فيلم دراما كوميدي مفلفل، والنقاد حبّوه بنسبة 90%. الجمهور بعد نزّل له 81%، يعني تستاهل تشوفه.",
+  "basis": "RT 90% (103 نقد) · الجمهور 81%",
+  "basis_numbers": {
+    "cinemascore": null,
+    "rt": 90,
+    "rt_count": 103
+  },
+  "by": "claude",
+  "en": "Artificial is a sharp, funny drama that critics rated 90% on Rotten Tomatoes, with audiences at 81%.",
+  "fid": "artificial",
+  "verdict": "yes",
+  "written": "2027-01-01"
+}
