@@ -1,7 +1,7 @@
 {
   "by": "failed",
   "fid": "kiki-s-delivery-service",
-  "next_check": "2026-12-30",
-  "reason": "could not produce compliant output after 4 attempts (last: inflected form of banned root \"يجي\" used — say \"إيي (أو تصريفها: تييك، إيينا... حسب المخاطَب)\" instead)",
-  "written": "2026-12-27"
+  "next_check": "2027-01-05",
+  "reason": "could not produce compliant output after 4 attempts (last: banned phrase \"البيانات\" used — say \"لا تذكر البيانات أو المصادر — احكِ عن الفيلم\" instead)",
+  "written": "2027-01-02"
 }
