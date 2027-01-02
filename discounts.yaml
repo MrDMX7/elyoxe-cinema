@@ -54,6 +54,7 @@ cards:
 rules:
   star:
     fazaa:
+      # 2027-01-02: fazaa.ae's own page agrees, «Offer available until 01/08/27»
       # 2026-11-19: read in the Fazaa app itself (the owner's phone, at his request): «STAR CINEMAS — Discount 20%», valid all year
       # including holidays and weekends, 4 tickets per day/transaction at the box office, «available until 01/08/2027».
       # 2027-01-01: starcinemas.ae/offers still says «Valid till: Thu, Aug 05, 2027»; the earlier date from the app is kept.
@@ -64,7 +65,7 @@ rules:
       valid_until: "2027-08-01"
       note_ar: "من الشباك فقط، 4 تذاكر باليوم، ويشمل العطل ونهاية الأسبوع"
       source: "https://www.starcinemas.ae/offers"
-      checked: "2026-11-19"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: read in the Esaad app itself (Dubai Police; the owner's phone, at his request): «Star Cinemas — 20% OFF,
@@ -107,15 +108,18 @@ rules:
 
   vox:
     fazaa:
-      # 2026-11-19: read in the Fazaa app itself (the owner's phone, at his request): no VOX discount at the counter. It sells a PACKAGE
-      # instead — «VOX Cinemas and Food & Beverage»: a ticket + Reg popcorn/nachos + Reg soft drink for AED 69 instead of
-      # AED 95, bought in the app (50 a month), STANDARD (Regular/Premium View) or PREMIER (Regular) screens only; not
-      # PREMIUM, 3D, MAX, IMAX, 4DX, KIDS, GOLD, THEATRE, OUTDOOR, VIP, Moonlight, ONYX. Vouchers last 3 months.
-      # No rule type fits a ticket+food bundle bought in advance, so it stays none_found with the package in the note.
-      status: none_found
-      note_ar: "ما في خصم فزعة عند الشباك — في تطبيق فزعة حزمة تذكرة + فشار ومشروب بـ69 درهم بدل 95 (قاعات Standard وPremier)"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-19"
+      # 2027-01-02: fazaa.ae now has a VOX page (it was Page Not Found in November, when the app sold only a package):
+      # «15% show ID discount on all full-priced tickets and single F&B items» — 4DX, Gold, Kids, MAX, ONYX, Outdoor,
+      # Standard, Theatre; not THEATRE or its pods at Mall of the Emirates, Kempinski, Private, VIP, combos, pre-discounted
+      # tickets, public holidays. «Offer available until 10/12/27».
+      type: percent
+      value: 15
+      box_office_only: true
+      excluded_halls: ["PRIVATE", "VIP"]
+      valid_until: "2027-12-10"
+      note_ar: "خصم 15% على التذاكر بالسعر الكامل لما تبرز بطاقة فزعة عند الشباك — مب في العطل الرسمية، ومب على THEATRE مول الإمارات ولا Kempinski ولا VIP ولا القاعات الخاصة"
+      source: "https://www.fazaa.ae/offers/view/vox-cinema"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       status: none_found
@@ -137,53 +141,53 @@ rules:
     enbd:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     fab:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     adcb:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     mashreq:
       type: percent
       value: 50
       note_ar: "خصم 50% على التذكرة"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     rakbank:
       type: percent
       value: 50
       note_ar: "خصم 50% على التذكرة — لبطاقات World وWatani وElevate وAir Arabia Platinum الائتمانية"
-      source: "https://uae.voxcinemas.com/ticket-offer/rak-bank"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     cbd:
       type: percent
       value: 50
       note_ar: "خصم 50% على التذكرة"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     hsbc:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً + خصم 25% على المأكولات"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     standard_chartered:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
-      source: "https://uae.voxcinemas.com/ticket-offer/summary"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     # added 2026-11-18: both appeared on VOX's bank-offer page (discounts_watch flagged it); the terms are their own pages'
     citibank:
@@ -191,66 +195,66 @@ rules:
       included_halls: [Standard, MAX, KIDS, PREMIER]
       valid_until: "2027-04-30"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً، أو خصم 30% لو تذكرة وحدة — من موقع فوكس أو تطبيقها بعضوية، مب على IMAX وGOLD وTHEATRE"
-      source: "https://uae.voxcinemas.com/ticket-offer/citibank"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     arab_bank:
       type: bogo
       max_tickets: 4
       excluded_halls: [THEATRE]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً، 4 تذاكر بالعرض بالكثير ومب على THEATRE، وخصم 25% على المأكولات فوق 40 درهم"
-      source: "https://uae.voxcinemas.com/ticket-offer/arab-bank"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     # added 2026-11-18 from each bank's own page under uae.voxcinemas.com/ticket-offer/ (the halls are their tables')
     eib:
       type: bogo
       included_halls: ["Standard", "KIDS", "PREMIER"]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — Switch Cashback تذكرتين مجانية بالشهر وSkywards Black أربع، أونلاين بس + خصم 25% على المأكولات فوق 40 درهم"
-      source: "https://uae.voxcinemas.com/ticket-offer/Emirates-islamic"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     liv:
       type: bogo
       included_halls: ["Standard", "KIDS", "PREMIER"]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقتي Liv Cashback وCashback Plus (الثانية تشمل 4DX بعد)، أونلاين بس + خصم 25% على المأكولات فوق 40 درهم"
-      source: "https://uae.voxcinemas.com/ticket-offer/liv"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     nbf:
       type: bogo
       included_halls: ["Standard", "KIDS", "PREMIER", "MAX", "IMAX"]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقات NBF Visa الائتمانية التقليدية، 4 تذاكر مجانية بالشهر بشرط صرف 2000 درهم بالشهر"
-      source: "https://uae.voxcinemas.com/ticket-offer/NBF-bank"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     uab:
       type: bogo
       excluded_halls: ["THEATRE"]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقات UAB الائتمانية، 3 تذاكر مجانية بالشهر بالكثير، مب على THEATRE"
-      source: "https://uae.voxcinemas.com/ticket-offer/United-Arab-Bank"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     deem:
       type: bogo
       included_halls: ["Standard"]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً: Titanium تذكرتين بالشهر وPlatinum ثلاث على Standard 2D، وWorld أربع وتشمل IMAX + خصم 25% على المأكولات فوق 40 درهم"
-      source: "https://uae.voxcinemas.com/ticket-offer/deem"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     aafaq:
       type: bogo
       included_halls: ["Standard", "KIDS", "PREMIER", "MAX", "IMAX"]
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً: Platinum أربع تذاكر بالشهر، وWorld Elite بلا حد وتشمل GOLD وTHEATRE بعد — مب على IMAX مول الإمارات"
-      source: "https://uae.voxcinemas.com/ticket-offer/aafaq"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
     mawarid:
       type: percent
       value: 50
       note_ar: "خصم 50% على كل التجارب إلا THEATRE مول الإمارات، 3 إلى 10 تذاكر بالشهر حسب البطاقة، أونلاين بس"
-      source: "https://uae.voxcinemas.com/ticket-offer/mawarid"
-      checked: "2026-11-18"
+      source: "https://uae.voxcinemas.com/offers/bank-deals"
+      checked: "2027-01-02"
       confidence: official
 
   novo:
@@ -315,7 +319,7 @@ rules:
       valid_until: "2027-09-16"
       note_ar: "من الشباك فقط، لا يشمل العطل الرسمية — البطاقة الأساسية (البيضاء) تاخذ 10% بس"
       source: "https://cineroyal.ae/home/fazaa"
-      checked: "2026-11-19"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # re-checked in the Esaad app itself 2026-11-19 (the owner's phone, at his request): its cinema partners are
@@ -341,7 +345,7 @@ rules:
       included_cinemas: [cineroyal-khalidiyah-mall, cineroyal-dalma-mall, cineroyal-al-dhannah-mall, cineroyal-deerfields-mall]
       note_ar: "التذكرة العادية 2D بـ20 درهم + الضريبة في خالدية ودلما والظنة وديرفيلدز (مب WTC)، وخصم 20% على الأكل؛ بحد صرف شهري حسب البطاقة"
       source: "https://cineroyal.ae/home/FABOffers"
-      checked: "2026-09-26"
+      checked: "2027-01-02"
       confidence: official
     enbd:
       # "Get one 2D standard class movie ticket complimentary on purchase of the first one" — online/app,
@@ -350,7 +354,7 @@ rules:
       included_halls: ["Standard"]
       note_ar: "على التذكرة العادية 2D بس: اشترِ وحدة وخذ الثانية مجاناً، أونلاين وبالتطبيق، 3 مجانية بالشهر بحد صرف 5000 درهم + خصم 15% على المأكولات"
       source: "https://cineroyal.ae/home/ENBDOffers"
-      checked: "2026-09-26"
+      checked: "2027-01-02"
       confidence: official
     rakbank:
       # "Offer is valid till 23 May 2026 … only valid on 2D Standard and 2D VIP movie tickets … up to 20%
@@ -371,7 +375,7 @@ rules:
       included_halls: ["Standard"]
       note_ar: "التذكرة بـ35 درهم لـ2D Standard بهوية المدرسة أو الجامعة"
       source: "https://cineroyal.ae/home/studentOffer"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     adnoc_staff:
       type: percent
@@ -379,7 +383,7 @@ rules:
       box_office_only: true
       note_ar: "خصم 20% لموظفي أدنوك بهوية الموظف، من الشباك، مب في العطل الرسمية + خصم 10% على المأكولات فوق 30 درهم"
       source: "https://cineroyal.ae/home/adnocOffer"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     etisalat_smiles:
       type: percent
@@ -387,7 +391,7 @@ rules:
       included_halls: ["Standard", "VIP"]
       note_ar: "خصم 25% على كومبو تذكرة + فشار + كوكا بقسيمة من تطبيق سمايلز، 2D Standard أو VIP، مب في العطل الرسمية"
       source: "https://cineroyal.ae/home/smilesOffer"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
 
   reel:
@@ -401,7 +405,7 @@ rules:
       source: "https://www.fazaa.ae/offers/view/reel-cinema"
       # re-read in the Fazaa app 2026-11-19: «Up to 25%», counter discount on Platinum Suites + F&B only, «until 16/12/2026»
       # 2026-12-19: renewed on fazaa.ae, same terms, «Offer available until 16/12/27»
-      checked: "2026-12-19"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: Emaar Entertainment (Reel's owner) lists it on its own page, and the Esaad app shows «Reel Cinemas —
@@ -431,12 +435,15 @@ rules:
       checked: "2026-11-19"
       confidence: official
     hsbc:
+      # 2027-01-02: Reel's own page, «Valid until 30 Sep 2027»; HSBC's page still lists Reel
       type: bogo
+      valid_until: "2027-09-30"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً + خصم 20% على المأكولات"
       source: "https://www.hsbc.ae/credit-cards/cinema-offers/"
-      checked: "2026-09-25"
+      checked: "2027-01-02"
       confidence: official
     fab:
+      # 2027-01-02: Reel's own page, «Offer valid until 30th November 2027»
       # Was a BOGO sourced from an HSBC page. FAB's own T&C: a fixed ticket price for regular 2D only —
       # AED 15 + VAT Mon-Thu, AED 20 + VAT Fri-Sun and holidays — at Dubai Mall, Dubai Marina Mall,
       # The Springs Souk and Al Ghurair (not read by us). The site shows the weekend price (21), the
@@ -445,18 +452,21 @@ rules:
       value: 21
       included_halls: ["Standard"]
       included_cinemas: [reel-dubai-mall, reel-dubai-marina-mall, reel-the-springs-souk]
+      valid_until: "2027-11-30"
       note_ar: "التذكرة العادية 2D بـ15 درهم + الضريبة من الاثنين للخميس، و20 + الضريبة الجمعة للأحد والعطل (نعرض سعر نهاية الأسبوع)؛ بحد صرف شهري حسب البطاقة + خصم 20% على الأكل"
       source: "https://www.bankfab.com/-/media/fabgroup/home/personal/cards/terms-and-conditions-pdfs/lifestyle-benefits/07_reel_cinema.pdf"
-      checked: "2026-09-26"
+      checked: "2027-01-02"
       confidence: official
     standard_chartered:
+      # 2027-01-02: Reel's own page, «Offer valid until 31 January 2027»; Standard Chartered's page still lists Reel
       # SC's table: Standard, Standard Plus, Dolby, ScreenX, Reel Junior, MX4D (by card) — not the
       # Platinum Suites / Premium halls; online or the app, logged in as a member (not as a guest).
       type: bogo
       included_halls: ["Standard", "OTHER", "KIDS", "SCREENX"]
+      valid_until: "2027-01-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً في القاعات العادية وDolby وScreenX وJunior (مب Platinum Suites)، أونلاين أو بالتطبيق مسجّل دخول + خصم 20% على المأكولات"
       source: "https://www.sc.com/ae/promotions/cinema-offers/"
-      checked: "2026-09-26"
+      checked: "2027-01-02"
       confidence: official
     # added 2026-11-18 from each offer's own window on reelcinemas.com/en-ae/offers/ (rendered by script: read in a
     # browser). Hall keys from halls.yaml (PLATINUM, DOLBY, MX4D, SCREENX). Monthly caps and minimum spends are the
@@ -469,29 +479,34 @@ rules:
       note_ar: "يوم الجمعة بس: اشترِ تذكرة وخذ الثانية مجاناً ببطاقات Jaywan Royal، تذكرة مجانية وحدة بالشهر + خصم 20% على المأكولات فوق 20 درهم"
       excluded_note_ar: "عرض Jaywan يوم الجمعة بس، في القاعات العادية وDolby وScreenX وJunior"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     enbd:
+      # 2027-01-02: no longer among the offers on Reel's page; the bank's own page still describes it with no end date
       type: bogo
       included_halls: ["Standard", "PLATINUM", "DOLBY", "MX4D"]
       valid_until: "2026-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقات الإمارات دبي الوطني المحددة (U by Emaar وSkywards وغيرها)، 2 إلى 3 تذاكر مجانية بالشهر وبشرط صرف 5000 درهم بالشهر"
       source: "https://www.reelcinemas.com/en-ae/offers/?offer=bogo"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     adcb:
+      # 2027-01-02: still listed on Reel's page, but its terms say «Offer is valid until 31st December 2026»
       type: bogo
+      valid_until: "2026-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقات خصم ADCB المحددة وبطاقات Shukran-Talabat وLuLu Platinum وEssential Cashback الائتمانية، تذكرتين مجانية بالشهر + خصم 20% على المأكولات"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     mashreq:
+      # 2027-01-02: Reel's page, «Offer valid till 31st December 2027»
       type: percent
       value: 50
       included_halls: ["Standard", "KIDS", "SCREENX"]
+      valid_until: "2027-12-31"
       note_ar: "خصم 50% ببطاقات المشرق Solitaire وPlatinum Elite (والإسلامية)، 8 إلى 10 تذاكر بالشهر + خصم 20% على المأكولات"
       source: "https://www.reelcinemas.com/en-ae/offers/?offer=mashreq_movie_food_offer"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     citibank:
       type: bogo
@@ -499,7 +514,7 @@ rules:
       valid_until: "2027-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقتي Citi Ultima وCiti Prestige بس، على أول تذكرتين بالشهر + خصم 20% على المأكولات"
       source: "https://www.reelcinemas.com/en-ae/offers/?offer=Citi_Bank"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     arab_bank:
       type: bogo
@@ -507,47 +522,56 @@ rules:
       valid_until: "2027-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقات البنك العربي الائتمانية + خصم 20% على المأكولات فوق 20 درهم"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     eib:
-      type: bogo
-      included_halls: ["Standard"]
-      note_ar: "اشترِ تذكرة وخذ الثانية مجاناً في القاعات العادية بس، تذكرتين إلى 3 مجانية بالشهر حسب البطاقة"
+      # 2027-01-02: no longer among the offers on Reel's page (it was a buy-one-get-one in November)
+      status: none_found
+      note_ar: "ريل شالت عرض الإمارات الإسلامي من صفحة عروضها"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     deem:
+      # 2027-01-02: Reel's page, «Offer valid till 31st December 2027»
       type: bogo
       included_halls: ["Standard", "DOLBY", "SCREENX", "KIDS"]
+      valid_until: "2027-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً: World أربع تذاكر مجانية بالشهر وPlatinum ثلاث وTitanium ثنتين، بشرط صرف 3000 درهم بالشهر + خصم 20% على المأكولات"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     uab:
+      # 2027-01-02: still listed on Reel's page, but its terms say «Offer valid till 31st December 2026»
       type: bogo
       included_halls: ["Standard", "SCREENX", "DOLBY", "MX4D", "KIDS"]
+      valid_until: "2026-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً بكل بطاقات UAB الائتمانية، 3 تذاكر بالشهر بالكثير"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     nbf:
+      # 2027-01-02: Reel's page, «Offer is valid until 31 December 2027»
       type: bogo
       included_halls: ["Standard", "SCREENX", "DOLBY", "KIDS"]
+      valid_until: "2027-12-31"
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً ببطاقات NBF Visa الائتمانية التقليدية، 4 تذاكر مجانية بالشهر بشرط صرف 2000 درهم بالشهر"
       source: "https://www.reelcinemas.com/en-ae/offers/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
 
   roxy:
     fazaa:
-      # 2026-11-19: read in the Fazaa app itself (the owner's phone, at his request): no Roxy discount at the counter. It sells a PACKAGE —
-      # «Roxy Cinemas Platinum Voucher and F&B»: a Platinum ticket + popcorn/nachos + soft drink/slush for AED 155 instead
-      # of AED 255, bought in the app (100 a month), redeemed at Roxy counters only, every site except the Outdoor at
-      # Galleria Al Barsha; family and friends may use it.
-      status: none_found
-      note_ar: "ما في خصم فزعة عند الشباك — في تطبيق فزعة حزمة بلاتينيوم + فشار ومشروب بـ155 درهم بدل 255"
+      # 2027-01-02: fazaa.ae now has a Roxy page (it was Page Not Found in November, when the app sold only a package):
+      # «20% discount on all movie experiences & F&B» at the ticketing counters, one card per transaction, packages and
+      # combos excluded, not on public holidays, at Al Khawaneej, City Walk, The Beach, Boxpark and La Mer.
+      # «Offer available until 01/08/27».
+      type: percent
+      value: 20
+      box_office_only: true
+      valid_until: "2027-08-01"
+      note_ar: "خصم 20% على كل التجارب لما تبرز بطاقة فزعة عند الشباك، بطاقة لكل عملية — مب في العطل الرسمية ولا على الباقات، وفزعة تذكر الخوانيج وسيتي ووك وذا بيتش وبوكس بارك ولا مير"
       source: "https://www.fazaa.ae/offers/view/the-roxy-cinemas"
-      checked: "2026-11-19"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: read in the Esaad app itself (the owner's phone, at his request): «Roxy Cinemas — 20% OFF, valid till
@@ -575,29 +599,38 @@ rules:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
       source: "https://www.theroxycinemas.com/en/promotions/bank-deals"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     fab:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
       source: "https://www.theroxycinemas.com/en/promotions/bank-deals"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     arab_bank:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
       source: "https://www.theroxycinemas.com/en/promotions/bank-deals"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
     citibank:
       type: bogo
       note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
       source: "https://www.theroxycinemas.com/en/promotions/bank-deals"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
+      confidence: official
+    eib:
+      # 2027-01-02: new on Roxy's bank deals page, «Emirates Islamic: Buy 1 Ticket and Get 1 FREE» (no terms shown there)
+      type: bogo
+      note_ar: "اشترِ تذكرة وخذ الثانية مجاناً — السعر للشخص"
+      source: "https://www.theroxycinemas.com/en/promotions/bank-deals"
+      checked: "2027-01-02"
       confidence: official
 
   cinemacity:
     fazaa:
+      # 2027-01-02: fazaa.ae gives a different end for each branch page: Arabian Center and Al Rahmania 01/02/27,
+      # «CINEMACITY Dubai» and IMAX Sharjah 16/08/27, Al Qana 16/11/27. The earliest is kept; read again on 1 February.
       type: percent
       value: 20
       box_office_only: true
@@ -609,7 +642,7 @@ rules:
       valid_until: "2027-02-01"
       note_ar: "من الشباك فقط، 4 تذاكر باليوم و4 زيارات بالشهر، ويشمل العطل الرسمية"
       source: "https://www.fazaa.ae/offers/view/cinemacity-alqana"
-      checked: "2026-11-19"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # The cited page lists Fazaa (20%) and Ministry of Education (22%) — no Esaad offer at all; the
@@ -634,7 +667,7 @@ rules:
       max_tickets: 1
       note_ar: "خصم 22% لموظفي وزارة التربية والتعليم، تذكرة وحدة للموظف بالبطاقة الفعلية، من الشباك"
       source: "https://www.cinemacity.ae/offers-and-promotions/"
-      checked: "2026-11-18"
+      checked: "2027-01-02"
       confidence: official
 
   alshaab:
@@ -648,8 +681,8 @@ rules:
       box_office_only: true
       valid_until: "2027-07-01"
       note_ar: "خصم 20% على التذكرة العادية لكل بطاقات فزعة، وVIP لين 50% (بلاتينية 50%، ذهبية 40%، فضية 30%)"
-      source: "https://fazaa.ae/"
-      checked: "2026-11-19"
+      source: "https://www.fazaa.ae/offers/view/alshaab-cinema"
+      checked: "2027-01-02"
       confidence: official
     homat:
       # 2026-11-19: read in the Homat Al Watan app itself (the owner's phone, at his request). Store «سينما الشعب», up to
@@ -686,8 +719,8 @@ rules:
       max_tickets: 5
       valid_until: "2027-06-16"
       note_ar: "خصم 20% كل أيام الأسبوع ببطاقة فزعة، لك ولـ4 وياك، وما ينضاف على عرض ثاني"
-      source: "https://fazaa.ae/"
-      checked: "2026-11-19"
+      source: "https://www.fazaa.ae/offers/view/cinemax-cinemas"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: searched in the Esaad app itself (the owner's phone, at his request): its cinema partners are Star,
@@ -700,12 +733,13 @@ rules:
 
   cinepolis:
     fazaa:
+      # 2027-01-02: fazaa.ae: «AED 71 package» of one Deluxe seat, a small popcorn and a small soda, «until 16/12/27»
       # 2026-11-19: the Fazaa app lists Cinépolis as «Package for 71 AED» — a voucher bundle bought in the app, no
       # discount at the counter (its contents were not opened). Bundles fit no rule type, so it is a note.
       status: none_found
-      note_ar: "ما في خصم فزعة عند الشباك — في تطبيق فزعة حزمة بـ71 درهم"
-      source: "https://fazaa.ae/"
-      checked: "2026-11-19"
+      note_ar: "ما في خصم فزعة على التذكرة — باقة بـ71 درهم: مقعد Deluxe + فشار صغير + مشروب صغير"
+      source: "https://www.fazaa.ae/offers/view/cin%C3%A9polis-cinemas"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: searched in the Esaad app itself (the owner's phone, at his request): its cinema partners are Star,
@@ -727,8 +761,8 @@ rules:
       max_tickets: 4
       valid_until: "2027-01-16"
       note_ar: "خصم 15% ببطاقة فزعة من الشباك، 4 تذاكر للفيلم، وترقية مجانية للفشار والمشروب"
-      source: "https://fazaa.ae/"
-      checked: "2026-11-19"
+      source: "https://www.fazaa.ae/offers/view/safeer-cinema"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: searched in the Esaad app itself (the owner's phone, at his request): its cinema partners are Star,
@@ -751,8 +785,8 @@ rules:
       max_tickets: 4
       valid_until: "2027-06-16"
       note_ar: "خصم 20% للبطاقات البلاتينية والذهبية والفضية ومديم، و15% لبطاقة فزعة للخصومات، 4 تذاكر باليوم، وترقية مجانية للفشار والمشروب"
-      source: "https://fazaa.ae/"
-      checked: "2026-11-19"
+      source: "https://www.fazaa.ae/offers/view/369-cinemas"
+      checked: "2027-01-02"
       confidence: official
     esaad:
       # 2026-11-19: searched in the Esaad app itself (the owner's phone, at his request): its cinema partners are Star,

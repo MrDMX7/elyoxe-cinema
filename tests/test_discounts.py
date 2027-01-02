@@ -21,8 +21,14 @@ def test_star_fazaa_20_percent_on_52_50():
     assert isinstance(note, str) and note
 
 
-def test_vox_fazaa_gives_nothing():
-    price, note = discounts.apply(46.0, "vox", "Standard", "fazaa", RULES, today=TODAY)
+def test_vox_fazaa_15_percent_at_the_counter():
+    price, note = discounts.apply(46.0, "vox", "Standard", "fazaa", RULES, today=TODAY)   # fazaa.ae, December 2026
+    assert price == 39.1
+    assert isinstance(note, str) and note
+
+
+def test_a_package_only_programme_gives_nothing():
+    price, note = discounts.apply(46.0, "cinepolis", "Standard", "fazaa", RULES, today=TODAY)   # an AED 71 bundle, no ticket discount
     assert price is None
     assert isinstance(note, str) and note
 
